@@ -90,7 +90,12 @@
       "none": "The walkway is as planned.",
       "differs": "The walkway differs from the plan.",
       "not_checked": "The plan difference was not checked."
-    }
+    },
+    "noPlan": "No plan is approved yet. The planner submits a plan and the reviewer approves it before work can start.",
+    "widthLabel": "Narrowest measured width of the walkway today",
+    "fixHeading": "Bad items requiring a fix today",
+    "checkHeading": "Today's check",
+    "completeHeading": "Record that the work is finished"
   },
   "occupancy": {
     "columns": {
@@ -306,7 +311,8 @@
       "position": "Position along segment (m)",
       "distance": "Distance from building line (m)",
       "bottomHeight": "Height of lower edge (m)"
-    }
+    },
+    "revise": "Revise plan"
   },
   "review": {
     "title": "Review plan",
@@ -326,7 +332,10 @@
     "returnReason": "Reason for returning the plan",
     "return": "Return plan",
     "approve": "Approve plan",
-    "approveNote": "Approving makes this version the site's plan and allows work to start. An approved plan cannot be changed, and changes need a new version."
+    "approveNote": "Approving makes this version the site's plan and allows work to start. An approved plan cannot be changed, and changes need a new version.",
+    "none": "There are currently no plans waiting for review.",
+    "noMeasures": "This plan does not contain any measures.",
+    "measureRange": "The {kind} measure applies from {from} to {to} meters along the segment."
   },
   "history": {
     "title": "Check history",

@@ -28,6 +28,32 @@ export interface InspectionRow {
   readonly verdict: InspectionVerdict;
 }
 
+/** The latest inspection of a site on one working day (JST), or null when the day has none. */
+export async function findInspectionOn(
+  db: D1Database,
+  ownerId: string,
+  siteId: string,
+  dateJst: string,
+): Promise<InspectionRow | null> {
+  const row = await db
+    .prepare(
+      "SELECT id, site_id, plan_id, date_jst, min_width_m, verdict FROM inspection WHERE site_id = ? AND owner_session_id = ? AND date_jst = ? ORDER BY rowid DESC LIMIT 1",
+    )
+    .bind(siteId, ownerId, dateJst)
+    .first<{ id: string; site_id: string; plan_id: string; date_jst: string; min_width_m: number | null; verdict: string }>();
+  if (row === null) {
+    return null;
+  }
+  return {
+    id: row.id,
+    siteId: row.site_id,
+    planId: row.plan_id,
+    dateJst: row.date_jst,
+    minWidth: row.min_width_m,
+    verdict: row.verdict as InspectionVerdict,
+  };
+}
+
 export async function findInspection(db: D1Database, ownerId: string, inspectionId: string): Promise<InspectionRow | null> {
   const row = await db
     .prepare(

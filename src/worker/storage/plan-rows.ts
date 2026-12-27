@@ -36,9 +36,10 @@ export async function findPlan(db: D1Database, ownerId: string, planId: string):
     )
     .bind(planId, ownerId)
     .first<PlanRow>();
-  if (row === null) {
-    return null;
-  }
+  return row === null ? null : storedPlanOf(row);
+}
+
+function storedPlanOf(row: PlanRow): StoredPlan {
   return {
     id: row.id,
     siteId: row.site_id,
@@ -49,6 +50,22 @@ export async function findPlan(db: D1Database, ownerId: string, planId: string):
     reason: row.reason ?? "",
     returnReason: row.return_reason,
   };
+}
+
+/** The plans of a site in one state, newest version first (the reviewer's list, 5.2 R-01). */
+export async function listPlansWithStatus(
+  db: D1Database,
+  ownerId: string,
+  siteId: string,
+  status: PlanState,
+): Promise<StoredPlan[]> {
+  const result = await db
+    .prepare(
+      "SELECT id, site_id, status, version, route, walkway_width_m, reason, return_reason FROM plan WHERE site_id = ? AND owner_session_id = ? AND status = ? ORDER BY version DESC",
+    )
+    .bind(siteId, ownerId, status)
+    .all<PlanRow>();
+  return result.results.map(storedPlanOf);
 }
 
 export async function nextPlanVersion(db: D1Database, ownerId: string, siteId: string): Promise<number> {
