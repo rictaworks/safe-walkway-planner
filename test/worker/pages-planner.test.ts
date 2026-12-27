@@ -142,6 +142,23 @@ describe("planner pages (instructions.md 10.1, issue 16)", () => {
       expect(page.html).not.toMatch(/\{(workHeight|reach|angle)\}/);
     }));
 
+  it("shows the reason of a returned plan with a revise action, and does not offer submit until it is revised", () =>
+    withDatabase(async (db) => {
+      const client = await startClient(db);
+      await client.call("PUT", "/api/site", sampleSiteBody());
+      await client.call("PUT", "/api/site/occupancies", sampleOccupancyBody());
+      const created = await client.call("POST", "/api/plans");
+      const planId = String(created.body.planId);
+      await client.call("PUT", `/api/plans/${planId}`, routeBDraftBody());
+      await client.call("POST", `/api/plans/${planId}/submit`);
+      await client.call("POST", `/api/plans/${planId}/return`, { reason: "Add a fence along the carriageway." });
+      const page = await getPage(db, `/plan/evaluate?plan=${planId}`, client.sessionId);
+      expect(page.status).toBe(200);
+      expect(page.html).toContain("Add a fence along the carriageway.");
+      expect(page.html).toContain(`data-api="/api/plans/${planId}/revise"`);
+      expect(submitButton(page.html)).toContain("disabled");
+    }));
+
   it("returns the not-found text for a plan that does not exist", () =>
     withDatabase(async (db) => {
       const client = await startClient(db);

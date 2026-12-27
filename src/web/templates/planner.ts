@@ -32,6 +32,8 @@ export interface PlanSnapshot {
   readonly route: RouteName | null;
   readonly temporaryWalkwayWidth: number | null;
   readonly reason: string;
+  /** The reason the reviewer gave when the plan was returned; null when it was never returned. */
+  readonly returnReason: string | null;
   readonly measures: readonly PlannedMeasure[];
   readonly signs: readonly Sign[];
 }
@@ -63,10 +65,10 @@ export interface EvaluateView {
   readonly canSubmit: boolean;
 }
 
-const esc = escapeText;
+export const esc = escapeText;
 
 /** Reads a text of the text file by its key. A missing key is a bug, so it is raised, not replaced. */
-function textOf(table: Readonly<Record<string, string>>, key: string): string {
+export function textOf(table: Readonly<Record<string, string>>, key: string): string {
   const text = table[key];
   if (text === undefined) {
     throw new Error(`no text for ${key}`);
@@ -135,16 +137,16 @@ function template(name: string, row: string): string {
 }
 
 /** Replaces every {name} placeholder of a text from the given values. Each name may occur more than once. */
-function fillAll(text: string, values: Readonly<Record<string, string>>): string {
+export function fillAll(text: string, values: Readonly<Record<string, string>>): string {
   return Object.entries(values).reduce((result, [name, value]) => result.split(`{${name}}`).join(value), text);
 }
 
-function section(heading: string, body: string): string {
+export function section(heading: string, body: string): string {
   return `<section><h2>${esc(heading)}</h2>${body}</section>`;
 }
 
 /** The drawing of a site with the given parts. The detour and the protection are drawn only when they apply. */
-function drawing(view: {
+export function drawing(view: {
   readonly site: SiteSnapshot;
   readonly occupancies: readonly Occupancy[];
   readonly walkway: RouteDiagramView["walkway"];
@@ -166,7 +168,7 @@ function drawing(view: {
   });
 }
 
-function detourOf(detour: DetourCondition | null): DetourView | null {
+export function detourOf(detour: DetourCondition | null): DetourView | null {
   if (detour === null) {
     return null;
   }
@@ -174,6 +176,15 @@ function detourOf(detour: DetourCondition | null): DetourView | null {
 }
 
 /** The site step (P-01 to P-06): registration, segment, overhead, pedestrians, and the detour condition. */
+/** One measure of a plan as a sentence for the reviewer: the kind and its range along the segment. */
+export function measureLine(measure: PlannedMeasure): string {
+  return fillAll(en.review.measureRange, {
+    kind: textOf(measureTable, measure.kind),
+    from: String(measure.s1),
+    to: String(measure.s2),
+  });
+}
+
 export function renderSitePage(view: SiteView): string {
   const site = view.current;
   const segment: Partial<Segment> = site?.input.segment ?? {};
@@ -298,7 +309,7 @@ export function renderOccupancyPage(view: OccupancyView): string {
   ].join("");
 }
 
-function verdictText(evaluation: RouteEvaluation): string {
+export function verdictText(evaluation: RouteEvaluation): string {
   switch (evaluation.verdict) {
     case "pass":
       return en.evaluate.verdict.pass;
@@ -418,10 +429,21 @@ export function renderEvaluatePage(view: EvaluateView): string {
   const reasonBlock = view.canSubmit
     ? `<section>${planFields}</section>`
     : section(en.evaluate.submit.blockedHeading, planFields);
+  // A returned plan shows the reviewer's reason; it is revised (back to draft) before it can be submitted again (6.15).
+  const returnedBlock =
+    plan.status === "returned"
+      ? section(
+          en.review.returnReason,
+          `<p>${esc(plan.returnReason ?? "")}</p>` +
+            `<div class="actions"><button type="button" class="primary" data-action="post" data-api="/api/plans/${esc(plan.id)}/revise" data-method="POST" data-reload="true">${esc(en.evaluate.revise)}</button>` +
+            `<p class="result" role="status" data-status></p></div>`,
+        )
+      : "";
 
   return [
     ...head,
     needs,
+    returnedBlock,
     `<p class="plan-line">${esc(en.evaluate.planVersion.replace("{version}", String(plan.version)))}</p>`,
     `<figure class="plan">${drawing({
       site,
@@ -432,7 +454,7 @@ export function renderEvaluatePage(view: EvaluateView): string {
       detour: selectedDetour,
       reach,
     })}</figure>`,
-    `<form class="planner-form" data-api="/api/plans/${esc(plan.id)}" data-method="PUT" data-root="">`,
+    `<form class="planner-form" data-api="/api/plans/${esc(plan.id)}" data-method="PUT" data-root="" data-reload="true">`,
     section(en.evaluate.routePick, view.order.map((evaluation) => routeCard(evaluation, view.selectedRoute, view.recommended)).join("")),
     section(
       en.evaluate.measures.heading.replace("{route}", view.selectedRoute ?? "-"),
@@ -449,7 +471,7 @@ export function renderEvaluatePage(view: EvaluateView): string {
     reasonBlock,
     `<div class="actions">` +
       `<button type="button" class="primary" data-action="save-plan">${esc(en.evaluate.save)}</button>` +
-      `<button type="button" class="primary" data-action="submit-plan" data-api="/api/plans/${esc(plan.id)}/submit" data-method="POST"${submitDisabled}>${esc(en.evaluate.submit.label)}</button>` +
+      `<button type="button" class="primary" data-action="submit-plan" data-api="/api/plans/${esc(plan.id)}/submit" data-method="POST" data-reload="true"${submitDisabled}>${esc(en.evaluate.submit.label)}</button>` +
       "</div>",
     '<p class="result" role="status" data-status></p>',
     honeypotField(),

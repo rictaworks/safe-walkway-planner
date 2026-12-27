@@ -12,7 +12,7 @@ export interface ShellOptions {
   readonly title: string;
   /** The CSRF token of the session. Empty when the page has no session. */
   readonly csrfToken: string;
-  readonly current: "site" | "occupancy" | "evaluate" | null;
+  readonly current: "site" | "occupancy" | "evaluate" | "review" | "inspect" | "history" | null;
   readonly messages: ScriptMessages;
   readonly body: string;
 }
@@ -28,6 +28,9 @@ export function pageShell(options: ShellOptions): string {
     { key: "site" as const, href: "/plan/site", label: en.common.nav.site },
     { key: "occupancy" as const, href: "/plan/occupancy", label: en.common.nav.occupancy },
     { key: "evaluate" as const, href: "/plan/evaluate", label: en.common.nav.evaluate },
+    { key: "review" as const, href: "/review", label: en.common.nav.review },
+    { key: "inspect" as const, href: "/inspect", label: en.common.nav.inspect },
+    { key: "history" as const, href: "/inspect/history", label: en.common.nav.history },
   ]
     .map((item) => {
       const current = item.key === options.current ? ' aria-current="page"' : "";

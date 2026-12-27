@@ -1,6 +1,6 @@
 import type { Context } from "hono";
 import en from "../../i18n/en.json";
-import { pageShell, type ScriptMessages } from "../../web/templates/shell";
+import { pageShell, type ScriptMessages, type ShellOptions } from "../../web/templates/shell";
 import {
   renderEvaluatePage,
   renderOccupancyPage,
@@ -10,11 +10,19 @@ import {
   type SiteSnapshot,
 } from "../../web/templates/planner";
 import { escapeText } from "../../web/html";
-import { traceIdOf } from "./context";
+import { isoOf, traceIdOf } from "./context";
 import type { AdapterEnv } from "../adapter/types";
 import { loadSite } from "../storage/site-input";
 import { loadCriteria } from "../storage/criteria";
-import { findPlan, loadMeasures, loadSigns } from "../storage/plan-rows";
+import { findPlan, listPlansWithStatus, loadMeasures, loadSigns, type StoredPlan } from "../storage/plan-rows";
+import { findInspectionOn, listEntries, loadChecklistRows, loadResults } from "../storage/inspection-rows";
+import { renderReviewPage, type ReviewView } from "../../web/templates/review";
+import { renderHistoryPage, renderInspectPage, type HistoryView, type InspectView } from "../../web/templates/inspect";
+import { protectionReach } from "../../core/protection";
+import { operationalDateOf } from "../../core/status";
+import { summarizeInspections } from "../../core/summary";
+import { traceCore } from "../adapter/core-trace";
+import { datesBetween } from "./inspections";
 import { assembleStored, evaluateSite } from "../planning";
 
 /**
@@ -47,7 +55,7 @@ function scriptMessages(): ScriptMessages {
   return { saved: en.common.saved, errors: en.errors };
 }
 
-function htmlPage(context: Context<AdapterEnv>, status: 200 | 401 | 404, title: string, csrfToken: string, current: "site" | "occupancy" | "evaluate" | null, body: string): Response {
+function htmlPage(context: Context<AdapterEnv>, status: 200 | 401 | 404, title: string, csrfToken: string, current: ShellOptions["current"], body: string): Response {
   const html = pageShell({ title, csrfToken, current, messages: scriptMessages(), body });
   return context.html(html, status, PAGE_HEADERS);
 }
@@ -59,6 +67,21 @@ function refusedPage(context: Context<AdapterEnv>, code: "SESSION_REQUIRED" | "S
     `<p class="next"><a href="/">${escapeText(en.common.backHome)}</a></p>`,
   ].join("");
   return htmlPage(context, 401, "", "", null, body);
+}
+
+/** The plan as the pages show it: its stored fields, its measures and its signs. */
+async function planSnapshotOf(db: D1Database, owner: string, stored: StoredPlan): Promise<PlanSnapshot> {
+  return {
+    id: stored.id,
+    version: stored.version,
+    status: stored.status,
+    route: stored.route,
+    temporaryWalkwayWidth: stored.temporaryWalkwayWidth,
+    reason: stored.reason,
+    returnReason: stored.returnReason,
+    measures: await loadMeasures(db, owner, stored.id),
+    signs: await loadSigns(db, owner, stored.id),
+  };
 }
 
 async function siteOf(context: Context<AdapterEnv>, owner: string): Promise<SiteSnapshot | null> {
@@ -110,19 +133,7 @@ export function planEvaluatePageRoute() {
     }
     const storedSite = await loadSite(db, owner);
     const criteria = await loadCriteria(db, owner);
-    const plan: PlanSnapshot | null =
-      stored === null
-        ? null
-        : {
-            id: stored.id,
-            version: stored.version,
-            status: stored.status,
-            route: stored.route,
-            temporaryWalkwayWidth: stored.temporaryWalkwayWidth,
-            reason: stored.reason,
-            measures: await loadMeasures(db, owner, stored.id),
-            signs: await loadSigns(db, owner, stored.id),
-          };
+    const plan: PlanSnapshot | null = stored === null ? null : await planSnapshotOf(db, owner, stored);
     const temporaryWalkwayWidth = stored?.temporaryWalkwayWidth ?? STARTING_TEMPORARY_WALKWAY_WIDTH;
     const evaluation =
       storedSite === null || criteria === null
@@ -132,7 +143,7 @@ export function planEvaluatePageRoute() {
       stored === null || storedSite === null || criteria === null || evaluation.inputDefects.length > 0
         ? null
         : await assembleStored(db, owner, stored, storedSite.input, criteria, traceId);
-    const canSubmit = assembly?.kind === "planned" && (stored?.status === "draft" || stored?.status === "returned");
+    const canSubmit = assembly?.kind === "planned" && stored?.status === "draft";
     const view: EvaluateView = {
       site: storedSite === null ? null : { registration: storedSite.registration, input: storedSite.input },
       criteria,
@@ -146,5 +157,113 @@ export function planEvaluatePageRoute() {
       canSubmit: canSubmit === true,
     };
     return htmlPage(context, 200, en.evaluate.title, session.csrfToken, "evaluate", renderEvaluatePage(view));
+  };
+}
+
+/** GET /review: every submitted plan of the site, with its evaluation and the actions of the reviewer (5.2). */
+export function reviewPageRoute() {
+  return async (context: Context<AdapterEnv>): Promise<Response> => {
+    const session = sessionOf(context);
+    if (session.kind === "refused") {
+      return refusedPage(context, session.code);
+    }
+    const owner = session.owner;
+    const db = context.env.DB;
+    const traceId = traceIdOf(context);
+    const site = await loadSite(db, owner);
+    const criteria = await loadCriteria(db, owner);
+    const views: ReviewView[] = [];
+    if (site !== null && criteria !== null) {
+      const submitted = await listPlansWithStatus(db, owner, site.id, "submitted");
+      for (const stored of submitted) {
+        const plan = await planSnapshotOf(db, owner, stored);
+        const evaluation = evaluateSite(
+          site.input,
+          criteria,
+          plan.measures,
+          stored.temporaryWalkwayWidth ?? STARTING_TEMPORARY_WALKWAY_WIDTH,
+          traceId,
+        );
+        views.push({
+          site: { registration: site.registration, input: site.input },
+          plan,
+          reach: protectionReach(site.input.overhead.workHeightMax, criteria),
+          order: evaluation.order,
+          recommended: evaluation.recommended,
+        });
+      }
+    }
+    return htmlPage(context, 200, en.review.title, session.csrfToken, "review", renderReviewPage(views));
+  };
+}
+
+/** The working day as the API counts it (JST): the clock is read once and passed in. */
+function todayOf(now: () => number, traceId: string): string {
+  const iso = isoOf(now());
+  const today = traceCore(traceId, "operationalDateOf", () => operationalDateOf(iso));
+  if (today === null) {
+    throw new Error("the clock gave an invalid time");
+  }
+  return today;
+}
+
+/** GET /inspect: the start, the day's check, the fixes and the completion (5.3 F-01 to F-06). */
+export function inspectPageRoute(now: () => number) {
+  return async (context: Context<AdapterEnv>): Promise<Response> => {
+    const session = sessionOf(context);
+    if (session.kind === "refused") {
+      return refusedPage(context, session.code);
+    }
+    const owner = session.owner;
+    const db = context.env.DB;
+    const site = await loadSite(db, owner);
+    let view: InspectView = { approved: false, status: null, items: [], today: null };
+    if (site !== null && site.approvedPlanId !== null) {
+      const checklist = await loadChecklistRows(db, owner, site.approvedPlanId);
+      const inspection = await findInspectionOn(db, owner, site.id, todayOf(now, traceIdOf(context)));
+      let today: InspectView["today"] = null;
+      if (inspection !== null) {
+        const results = await loadResults(db, owner, inspection.id);
+        today = {
+          inspectionId: inspection.id,
+          verdict: inspection.verdict,
+          bad: results.flatMap((result) => {
+            const item = checklist.find((row) => row.key === result.key);
+            return result.good || item === undefined ? [] : [{ key: result.key, severity: item.severity, fixed: result.fixed }];
+          }),
+        };
+      }
+      view = {
+        approved: true,
+        status: site.status,
+        items: checklist.map((item) => ({ key: item.key, severity: item.severity })),
+        today,
+      };
+    }
+    return htmlPage(context, 200, en.inspect.title, session.csrfToken, "inspect", renderInspectPage(view));
+  };
+}
+
+/** GET /inspect/history: one row per working day of the period (5.3 F-05). */
+export function historyPageRoute(now: () => number) {
+  return async (context: Context<AdapterEnv>): Promise<Response> => {
+    const session = sessionOf(context);
+    if (session.kind === "refused") {
+      return refusedPage(context, session.code);
+    }
+    const owner = session.owner;
+    const db = context.env.DB;
+    const site = await loadSite(db, owner);
+    let view: HistoryView = { from: "", to: "", today: "", summary: null };
+    if (site !== null) {
+      const today = todayOf(now, traceIdOf(context));
+      const period = site.registration.period;
+      const entries = await listEntries(db, owner, site.id);
+      const summary = traceCore(traceIdOf(context), "summarizeInspections", () =>
+        summarizeInspections(datesBetween(period.from, today), entries, period),
+      );
+      view = { from: period.from, to: period.to, today, summary };
+    }
+    return htmlPage(context, 200, en.history.title, session.csrfToken, "history", renderHistoryPage(view));
   };
 }
