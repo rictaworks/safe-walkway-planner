@@ -7,5 +7,20 @@
   "compatibility_date": "2025-09-01",
   "assets": {
     "directory": "./src/web/static"
+  },
+  "d1_databases": [
+    {
+      // Create the database once on the maintainer's machine with
+      // `wrangler d1 create safe-walkway-planner`, then paste the id it prints below.
+      // The id is not a secret. Until it is set, deployment fails and local tests still run.
+      "binding": "DB",
+      "database_name": "safe-walkway-planner",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Daily reset at UTC 18:00, which is JST 03:00 (instructions.md 9.2 and 14.3).
+  "triggers": {
+    "crons": ["0 18 * * *"]
   }
 }
