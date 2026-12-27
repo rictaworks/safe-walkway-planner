@@ -1,4 +1,434 @@
 {
+  "common": {
+    "appName": "Safe Walkway Planner",
+    "staffNotice": "Follow the instructions of the on-site staff.",
+    "nav": {
+      "site": "Site",
+      "occupancy": "Occupancy",
+      "evaluate": "Evaluate",
+      "review": "Review",
+      "inspect": "Inspect",
+      "history": "History",
+      "settings": "Settings",
+      "about": "About"
+    },
+    "roles": {
+      "planner": "Planner",
+      "reviewer": "Reviewer",
+      "inspector": "Inspector",
+      "pedestrian": "Pedestrian",
+      "any": "Any"
+    },
+    "demoBadge": "Demo",
+    "endDemo": "End demo",
+    "backHome": "Back to Demo Home",
+    "roleLabel": "Current role: {role}",
+    "erasedDaily": "All demo data is erased every day at 03:00 JST.",
+    "fictional": "All names and figures in the demo are fictional.",
+    "notReplace": "This tool does not replace road occupancy permits, traffic control procedures, or instructions from site staff.",
+    "yes": "Yes",
+    "no": "No",
+    "save": "Save",
+    "next": "Next",
+    "back": "Back",
+    "submit": "Submit"
+  },
+  "status": {
+    "ok": "Passable",
+    "fix_today": "Fix today",
+    "stop": "Closed",
+    "not_yet_inspected": "Not inspected yet",
+    "missed": "Not inspected",
+    "not_started": "Not started",
+    "completed": "Works finished"
+  },
+  "inspect": {
+    "width": {
+      "unit": "m"
+    },
+    "title": "Daily check",
+    "due": "The check is due by {deadline} on {date} for version {version}.",
+    "items": {
+      "measured_width": "Measure the narrowest walkway width.",
+      "vehicle_side_fence": "No gaps in the traffic-side fence.",
+      "work_area_panel": "The panel between the walkway and the work area is in place as planned.",
+      "detour_fences": "The fences of the detour are in place.",
+      "overhead_protection": "Overhead protection is as planned.",
+      "hoarding_top": "The top and ends of the hoarding do not lean over the walkway below the minimum headroom.",
+      "walkway_clear": "No debris, materials or puddles on the walkway.",
+      "guidance_signs": "Pedestrian signs are in the planned place and direction.",
+      "curb_slope": "Ramps at the curb step are as planned.",
+      "parking_prohibited": "No parking along the temporary lane.",
+      "night_lighting": "Lighting at night is in place."
+    },
+    "details": {
+      "measured_width": "Needs {required} m or more. Planned {planned} m."
+    },
+    "severity": {
+      "critical": "Critical",
+      "fix_today": "Fix today"
+    },
+    "result": {
+      "good": "Good",
+      "bad": "Bad"
+    },
+    "fixNote": "Item {item} is bad and is a fix-today item. Fix it today, then record the fix. The notice page shows Fix today until then.",
+    "recordFix": "Record fix for {item}",
+    "save": "Save check",
+    "recordStart": "Record start of works",
+    "recordEnd": "Record completion of works",
+    "startedNote": "The start of the works was recorded on {date}. No names are recorded, only the role.",
+    "action": {
+      "open": "The walkway stays open.",
+      "fix_today": "Fix the item today.",
+      "close_detour": "The walkway is closed and the detour is shown.",
+      "close_staff": "The walkway is closed and people must follow the site staff."
+    },
+    "planDifference": {
+      "none": "The walkway is as planned.",
+      "differs": "The walkway differs from the plan.",
+      "not_checked": "The plan difference was not checked."
+    }
+  },
+  "occupancy": {
+    "columns": {
+      "s1": "s1 (m)",
+      "s2": "s2 (m)",
+      "y1": "y1 (m)",
+      "y2": "y2 (m)"
+    },
+    "title": "Occupancy",
+    "step": "Step 2 of 3. Everything that takes sidewalk space, including existing obstacles such as tree pits.",
+    "instruction": "Draw on the plan or type the numbers. s runs along the sidewalk from the start end. y is the distance from the building line.",
+    "kind": {
+      "hoarding": "Construction hoarding",
+      "block": "Blocks",
+      "material": "Stored materials",
+      "scaffold": "Scaffold legs",
+      "fixed": "Existing obstacle",
+      "carriageway_fence": "Fence in the carriageway"
+    },
+    "actions": {
+      "edit": "Edit",
+      "add": "Add occupancy"
+    },
+    "check": {
+      "passed": "All input checks passed.",
+      "inside": "Every shape sits inside the segment (s 0 to {length} m, y 0 to {sidewalkWidth} m)."
+    },
+    "nav": {
+      "back": "Back to site",
+      "next": "Next, evaluate routes"
+    }
+  },
+  "home": {
+    "title": "The planner plans the walkway before the works start.",
+    "lead": "A sample building renovation has taken most of a {sidewalkWidth} m sidewalk. Users switch roles to plan a safe route, approve it, check it each morning and show passers-by where to walk.",
+    "sampleCaption": "This site is fictional. It shows the state as found, before planning.",
+    "roles": {
+      "planner": {
+        "text": "Enter the sidewalk, occupancies and building, compare routes A, B and D, and submit a plan.",
+        "open": "Open planner"
+      },
+      "reviewer": {
+        "text": "Check the submitted plan, its route diagram and measures, then approve or return it.",
+        "open": "Open review"
+      },
+      "inspector": {
+        "text": "Run today's walkway check on a phone before work starts and record fixes.",
+        "open": "Open daily check"
+      },
+      "pedestrian": {
+        "text": "See the page a passer-by gets after scanning the sign at the start of the works.",
+        "open": "Open notice"
+      }
+    }
+  },
+  "about": {
+    "title": "About Safe Walkway Planner",
+    "lead": "This tool is a demo. It does not replace road occupancy permits, traffic control procedures, or instructions from site staff.",
+    "what": {
+      "title": "What this is",
+      "text": "A demo of a planning and daily check tool for a pedestrian walkway beside a building site. It puts the route and falling-object protection into the plan before work starts."
+    },
+    "not": {
+      "title": "What it does not replace",
+      "text": "This tool does not replace road occupancy permits, traffic control procedures, or instructions from site staff."
+    },
+    "data": {
+      "title": "Demo data",
+      "text": "Everything is fictional. Session data is erased every day at 03:00 JST, or when the user chooses End demo. No names or contact details are collected."
+    },
+    "open": {
+      "title": "Open source",
+      "text": "Released under the license in the repository's LICENSE file. Site data stays in each installation's database, not in the source repository."
+    }
+  },
+  "site": {
+    "title": "Site",
+    "step": "Step 1 of 3. Enter what is on site before the works start. Lengths are in meters.",
+    "hintFictional": "Use fictional names only. Do not enter names, phone numbers or other personal details.",
+    "siteName": "Site name",
+    "worksStart": "Works start date",
+    "worksEnd": "Works end date",
+    "nightOpen": "Walkway open at night",
+    "sectionSegment": "The sidewalk segment",
+    "segmentLength": "Segment length (meters)",
+    "sidewalkWidth": "Sidewalk width (meters)",
+    "curbStep": "Step at the curb",
+    "carriagewayWidth": "Carriageway width (meters)",
+    "roadsideParking": "Roadside parking",
+    "parkingWidth": "Parking lane width (meters)",
+    "beyondEnds": "Usable sidewalk beyond both ends (meters)",
+    "sectionBuilding": "The building and overhead protection",
+    "workHeight": "Highest point of the works (meters)",
+    "facadeDeteriorated": "Facade is deteriorated",
+    "headroom": "Headroom under the scaffold (meters)",
+    "headroomHint": "Leave empty if the walkway is not under the scaffold.",
+    "coveredWalkway": "Walkway is covered",
+    "shelvesHeading": "Protection shelves",
+    "shelvesEmpty": "Add each tier with its height and how far it reaches out.",
+    "addTier": "Add tier",
+    "sectionPedestrians": "Pedestrians",
+    "busySpot": "Busy pedestrian spot",
+    "wheelchairs": "Wheelchairs, strollers and older people expected",
+    "wheelchairsHint": "Expected by default. If you choose No, a reason is required.",
+    "sectionDetour": "Detour to the opposite sidewalk",
+    "oppositeWidth": "Usable width of the opposite sidewalk (meters)",
+    "oppositeStepFree": "Opposite sidewalk is step-free",
+    "crossingBefore": "Distance to the crossing before the start end (meters)",
+    "crossingAfter": "Distance to the crossing after the far end (meters)",
+    "crossing": {
+      "signalized": "Signalized crosswalk",
+      "marked": "Marked crosswalk without signals",
+      "none": "No crosswalk"
+    }
+  },
+  "evaluate": {
+    "title": "Evaluate routes",
+    "step": "Step 3 of 3. Every route is checked against the criteria set. Pick one, add its measures and fix the signs.",
+    "needs": {
+      "heading": "What this site needs",
+      "walkway": "Walkway width needed (meters)",
+      "walkwayNote": "The walkway width depends on the busy-spot and wheelchair answers.",
+      "headroom": "Headroom needed (meters)",
+      "protectionReach": "Horizontal protection reach from the building (meters)",
+      "protectionNote": "Works {workHeight} m. Reach is the larger of {reach} m and {workHeight} m divided by tan {angle} degrees.",
+      "shelves": "Number of shelf tiers needed",
+      "shelvesNote": "Set by the works height in the criteria set.",
+      "criteriaNote": "The values come from the criteria set."
+    },
+    "route": {
+      "A": {
+        "name": "Route A: stay on this sidewalk"
+      },
+      "B": {
+        "name": "Route B: a fenced lane in the carriageway next to the works"
+      },
+      "D": {
+        "name": "Route D: a detour to the opposite sidewalk, crossing at signalized crosswalks"
+      },
+      "recommended": "Recommended route",
+      "diagram": "Route {route} diagram"
+    },
+    "verdict": {
+      "pass": "The route passes the criteria.",
+      "pending": "The route waits for {count} measures to be added.",
+      "fail": "The route fails the criteria.",
+      "notEvaluated": "The route has not been evaluated yet."
+    },
+    "measures": {
+      "heading": "Measures for route {route}",
+      "inPlan": "In the plan",
+      "notInPlan": "Not in the plan yet"
+    },
+    "measure": {
+      "panel_separation": "A separation panel between the walkway and the work area.",
+      "overhead_protection": "Overhead protection over the walkway.",
+      "vehicle_side_fence": "A continuous movable fence along the traffic side, with gaps closed.",
+      "parking_prohibited": "No parking along the temporary lane.",
+      "curb_slope": "Ramps over the curb step at both ends of the lane.",
+      "walkway_entry": "The lane is connected to the sidewalk at both ends, by a curb cut or a ramp.",
+      "detour_signage": "Detour signs placed before both ends."
+    },
+    "signs": {
+      "heading": "Signs",
+      "add": "Add sign",
+      "facingPedestrians": "Facing toward pedestrians",
+      "notPlaced": "The sign is not placed yet.",
+      "position": {
+        "start": "At the start end, {s} m.",
+        "far": "At the far end, {s} m."
+      },
+      "content": {
+        "pedestrian_route_guidance": "A pedestrian route guidance sign.",
+        "carriageway_avoidance": "A sign that tells pedestrians to walk on the roadway.",
+        "other": "Any other sign."
+      }
+    },
+    "submit": {
+      "label": "Submit plan",
+      "blockedHeading": "Reasons the submit button is disabled",
+      "blockedMeasures": "{count} measures for route {route} are not in the plan yet.",
+      "blockedSigns": "{count} sign problems remain."
+    },
+    "reason": {
+      "label": "Why this route"
+    },
+    "selected": "Selected route: {route} - {name}"
+  },
+  "review": {
+    "title": "Review plan",
+    "waiting": "The plan is waiting for review.",
+    "intro": "Check the route diagram and the measures, then approve or return the plan.",
+    "version": "Version {version} on {date}",
+    "selected": "Selected route: {route} - {name}",
+    "walkway": "Walkway width: {width} m in the plan, {needed} m needed.",
+    "vehicles": "Width kept for vehicles: {kept} m, {needed} m needed.",
+    "overhead": "Overhead protection: {tiers} tiers, {height} m high, {reach} m reach.",
+    "criteria": "The criteria set was copied into the plan.",
+    "diagramHeading": "Route diagram",
+    "measuresHeading": "Measures in the plan",
+    "resultsHeading": "Results of routes A, B and D",
+    "noteHeading": "Planner's note",
+    "decisionHeading": "Decision",
+    "returnReason": "Reason for returning the plan",
+    "return": "Return plan",
+    "approve": "Approve plan",
+    "approveNote": "Approving makes this version the site's plan and allows work to start. An approved plan cannot be changed, and changes need a new version."
+  },
+  "history": {
+    "title": "Check history",
+    "range": "{from} to {to}. The last result of each day is shown.",
+    "count": {
+      "closed": "Closed days",
+      "notInspected": "Days not inspected",
+      "fixToday": "Days with a fix today"
+    },
+    "columns": {
+      "day": "Day",
+      "result": "Result"
+    },
+    "noCheck": "No check",
+    "fixed": "Fix today at {time}, fixed at {fixedTime}.",
+    "worksStarted": "Works started on this day.",
+    "note": "A day with no check shows as Not inspected, never as Passable."
+  },
+  "notice": {
+    "whereToWalk": "Where to walk",
+    "youAre": {
+      "start": "You are at the start end.",
+      "finish": "You are at the far end."
+    },
+    "today": "Today's status: {date}",
+    "checked": {
+      "ok": "Today's check passed at {time}.",
+      "fix_today": "Checked at {time}. Something on the walkway is being fixed today. Take care.",
+      "stop": "Closed after the check at {time}.",
+      "missed": "Today's check has not been done. Take extra care.",
+      "finished": "The works here have finished."
+    },
+    "thanks": "Thank you for your patience.",
+    "period": "The works affect this sidewalk from {from} to {to}.",
+    "aboutHeading": "About this page",
+    "aboutText": "Demo with fictional data.",
+    "stopNoDetourHeading": "Follow the instructions of the on-site staff.",
+    "detourHeading": "Cross to the other sidewalk."
+  },
+  "guidance": {
+    "walk_straight": "Walk on the sidewalk, straight ahead.",
+    "walkway_away_from_building": "Walk on the temporary walkway, away from the building.",
+    "curb_cut_to_temporary_walkway": "At the ramp ahead, step down into the temporary walkway on the roadway side.",
+    "return_to_sidewalk": "Return to the sidewalk by the ramp past the works.",
+    "cross_ahead": "Cross at the signalized crosswalk {distance} m behind you.",
+    "return_across": "Come back at the signalized crosswalk {distance} m past the works.",
+    "follow_staff": "Follow the instructions of the on-site staff."
+  },
+  "settings": {
+    "title": "Settings",
+    "lead": "The numbers every check uses. Nothing here is built into the code.",
+    "criteriaHeading": "Criteria set",
+    "criteriaNote": "Changes apply to this demo session only. An approved plan keeps the values it was approved with.",
+    "columns": {
+      "criterion": "Criterion",
+      "value": "Value",
+      "source": "Source"
+    },
+    "items": {
+      "minWidthNoAccessibility": "Minimum walkway width when wheelchairs are not expected (meters)",
+      "minWidthDefault": "Minimum walkway width by default (meters)",
+      "minWidthBusy": "Minimum walkway width at a busy spot (meters)",
+      "minHeadroom": "Minimum headroom: clear height above the walkway (meters).",
+      "protectionHorizontal": "Horizontal protection reach (meters)",
+      "protectionAngle": "Protection reach angle (degrees)",
+      "worksHeightOneTier": "Works height that needs one shelf tier (meters)",
+      "worksHeightTwoTiers": "Works height that needs two shelf tiers (meters)",
+      "largestGapBelowLowest": "Largest gap below the lowest shelf tier (meters)",
+      "vehicleWidth": "Width left for vehicles, set by the site (meters)",
+      "crossingDistance": "Longest walk to a crossing, set by the site (meters)",
+      "signDistance": "Sign distance before a split, set by the site (meters)",
+      "widthTolerance": "Width tolerance in checks, set by the site (meters)",
+      "deadline": "Daily check deadline in JST, set by the site"
+    },
+    "source": {
+      "reference": "Reference standard, section {section}",
+      "site": "Set by the site"
+    },
+    "reset": "Reset to defaults",
+    "save": "Save criteria",
+    "aboutHeading": "About these values",
+    "aboutText": "Values with a reference section come from the reference standard. Values marked as set by the site are entered for each installation."
+  },
+  "errors": {
+    "SESSION_REQUIRED": "No demo session. Start a demo first.",
+    "SESSION_EXPIRED": "The demo session has expired. Start a new demo.",
+    "CSRF_INVALID": "The request could not be verified. Reload the page and try again.",
+    "HONEYPOT_FILLED": "The request was refused.",
+    "NOT_FOUND": "The page or item was not found.",
+    "INTERNAL_ERROR": "Something went wrong on the server. Try again later.",
+    "INVALID_INPUT": "A field has a wrong value. Check the field and try again.",
+    "INVALID_TRANSITION": "This action is not allowed in the current state.",
+    "PLAN_LOCKED": "An approved plan cannot be changed. Create a new version.",
+    "REASON_REQUIRED": "A reason is required.",
+    "ROUTE_NOT_SELECTED": "Select a route first.",
+    "NO_APPROVED_PLAN": "There is no approved plan yet.",
+    "SITE_LOCKED": "The site cannot be changed now.",
+    "SITE_COMPLETED": "The works are finished, so the site cannot be changed.",
+    "ITEM_NOT_BAD": "Only a bad item can have a fix recorded.",
+    "SETTING_MISSING": "A required criterion is not set.",
+    "INVALID_TIME": "The time is not valid.",
+    "ASSEMBLY_REJECTED": "The plan does not pass the checks yet."
+  },
+  "defects": {
+    "SEGMENT_LENGTH_INVALID": "The segment length is missing or not valid.",
+    "WIDTH_INVALID": "A width is missing or not valid.",
+    "OCCUPANCY_SHAPE_INVALID": "An occupancy shape is not valid. The start must be before the end.",
+    "OCCUPANCY_OUT_OF_SEGMENT": "An occupancy is outside the segment or the sidewalk.",
+    "HEIGHT_INVALID": "A height is missing or not valid.",
+    "SHELF_ABOVE_WORK": "A shelf tier is higher than the works.",
+    "ACCESSIBILITY_REASON_REQUIRED": "A reason is required when wheelchairs are not expected.",
+    "SETTING_MISSING": "A required criterion is not set.",
+    "LOWEST_SHELF_TOO_LOW": "The lowest shelf tier is too low.",
+    "HEADROOM_INSUFFICIENT": "The clear height above the walkway is not enough.",
+    "PEDESTRIAN_SIGN_MISSING": "A pedestrian route sign is missing.",
+    "SIGN_DIRECTS_TO_CARRIAGEWAY": "A sign tells pedestrians to walk on the roadway.",
+    "SIGN_IN_WALKWAY": "A sign is placed inside the walkway.",
+    "SELECTED_ROUTE_FAILS": "The selected route does not pass the criteria.",
+    "MEASURE_MISSING": "A measure needed by the selected route is not in the plan.",
+    "REASON_REQUIRED": "A reason is required."
+  },
+  "routeFail": {
+    "A_BLOCKED": "Route A fails. The sidewalk is blocked.",
+    "A_TOO_NARROW": "Route A fails. The narrowest gap is too narrow.",
+    "A_HEADROOM": "Route A fails. The headroom is not enough.",
+    "B_TOO_NARROW": "Route B fails. The walkway is too narrow.",
+    "B_VEHICLE_LANE_TOO_NARROW": "Route B fails. The lane left for vehicles is too narrow.",
+    "B_NO_ENTRY": "Route B fails. The lane cannot be connected to the sidewalk at both ends.",
+    "D_CROSSING_TOO_FAR": "Route D fails. A crossing is too far from the works.",
+    "D_NO_SAFE_CROSSING": "Route D fails. There is no safe crossing.",
+    "D_OPPOSITE_TOO_NARROW": "Route D fails. The opposite sidewalk is too narrow.",
+    "D_NOT_STEP_FREE": "Route D fails. The opposite sidewalk is not step-free."
+  },
   "diagram": {
     "sidewalk": "Sidewalk",
     "parking": "Parking lane",
