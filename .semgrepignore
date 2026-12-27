@@ -1,0 +1,8 @@
+# Only generated and installed folders are excluded. The default ignore list
+# also skips test/ and tests/, which must stay in the scan.
+node_modules/
+dist/
+.wrangler/
+coverage/
+test-results/
+playwright-report/
