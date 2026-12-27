@@ -33,3 +33,8 @@ export function sessionIdFromCookieHeader(header: string | undefined): string | 
 export function sessionSetCookie(sessionId: string): string {
   return `${SESSION_COOKIE}=${sessionId}; Max-Age=${COOKIE_MAX_AGE_SECONDS}; Path=/; HttpOnly; Secure; SameSite=Lax`;
 }
+
+/** The Set-Cookie header that ends a session: the cookie is cleared at once (instructions.md 11.3). */
+export function sessionClearCookie(): string {
+  return `${SESSION_COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`;
+}

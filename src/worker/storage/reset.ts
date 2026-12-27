@@ -29,3 +29,17 @@ const DELETE_ORDER: readonly string[] = [
 export async function runDailyReset(db: D1Database): Promise<void> {
   await db.batch(DELETE_ORDER.map((table) => db.prepare(`DELETE FROM ${table}`)));
 }
+
+/**
+ * Deletes everything that one session owns, and the session itself (instructions.md 10.2, end of
+ * the demo). The same order as the daily reset is used, so no foreign key points at a deleted row.
+ */
+export async function deleteRowsOfSession(db: D1Database, sessionId: string): Promise<void> {
+  await db.batch(
+    DELETE_ORDER.map((table) =>
+      table === "session"
+        ? db.prepare("DELETE FROM session WHERE id = ?").bind(sessionId)
+        : db.prepare(`DELETE FROM ${table} WHERE owner_session_id = ?`).bind(sessionId),
+    ),
+  );
+}

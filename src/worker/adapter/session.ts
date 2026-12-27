@@ -45,6 +45,22 @@ export function attachSession(now: () => number) {
  * Guards the state-changing requests (instructions.md 10.2): the session must be active, the CSRF
  * token must match the one of the session, and the honeypot field must be empty.
  */
+/**
+ * Lets a request through only with an active session. The routes after this middleware use the
+ * session of the request, so a missing or expired session stops here with the same error codes
+ * as the state-changing guard.
+ */
+export const requireActive = createMiddleware<AdapterEnv>(async (context, next) => {
+  const session = context.get("session");
+  if (session.kind === "missing") {
+    return fail(context, 401, "SESSION_REQUIRED");
+  }
+  if (session.kind === "expired") {
+    return fail(context, 401, "SESSION_EXPIRED");
+  }
+  return next();
+});
+
 export const guardStateChanging = createMiddleware<AdapterEnv>(async (context, next) => {
   if (!STATE_CHANGING_METHODS.has(context.req.method)) {
     return next();
