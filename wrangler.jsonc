@@ -15,7 +15,7 @@
       // The id is not a secret. Until it is set, deployment fails and local tests still run.
       "binding": "DB",
       "database_name": "safe-walkway-planner",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "32990bae-3572-4067-94df-67907abda8a0",
       "migrations_dir": "migrations"
     }
   ],
