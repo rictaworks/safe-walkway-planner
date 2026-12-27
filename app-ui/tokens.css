@@ -1,0 +1,66 @@
+/* Safe Walkway Planner design tokens.
+   Source: VELIORA IMPACT palette (sample.chartd.net/veliora-impact).
+   Added for this app: text shades for the light theme, status colours for both themes.
+   Contrast ratios are against the theme background (WCAG 2.1). */
+:root {
+  /* Source palette */
+  --palette-navy: #0b1a35;
+  --palette-navy2: #0e2144;
+  --palette-orange: #f06a00;
+  --palette-orange2: #ff8c2a;
+  --palette-white: #ffffff;
+  --palette-light: #f3f5f9;
+  --palette-gray: #8899bb;
+  --palette-red: #e03030;
+  --palette-green: #2ec96e;
+
+  /* Added for Safe Walkway Planner */
+  --swp-navy3: #14243e; /* dark surface 3 */
+  --swp-line-l: #d5dbe6; /* hairline on light, not for text */
+  --swp-muted-l: #4b5a78; /* 6.9:1 on white, 6.3:1 on light */
+  --swp-muted-d: #a9b6d0; /* 8.5:1 on navy */
+  --swp-orange-text: #b14e00; /* accent as text on light, 5.3:1 */
+  --swp-ok-l: #0d7a45; /* passable, 5.4:1; white on it 5.4:1 */
+  --swp-fix-l: #8a5a00; /* fix today, 5.9:1 */
+  --swp-stop-l: #c02525; /* closed, 5.9:1 */
+  --swp-none-l: #56627a; /* not inspected, 6.1:1 */
+  --swp-ok-d: #2ec96e; /* 8.0:1 on navy; navy on it 8.0:1 */
+  --swp-fix-d: #ffc247; /* 10.8:1 on navy */
+  --swp-stop-d: #ff8a8a; /* 7.6:1 on navy */
+  --swp-none-d: #a9b6d0; /* 8.5:1 on navy */
+
+  /* Type */
+  --font-display: Oswald, 'Noto Sans JP', sans-serif;
+  --font-body: 'Noto Sans JP', sans-serif;
+
+  /* Shape */
+  --radius-1: 3px;  /* buttons, chips */
+  --radius-2: 6px;  /* cards */
+  --radius-3: 8px;  /* large blocks */
+  --touch-min: 44px;
+  --touch-check: 56px;
+}
+
+/* Role tokens. Planner, reviewer, inspector and the daytime notice use light; the notice at night and Demo Home use dark. */
+[data-theme="light"] {
+  --bg: var(--palette-white);         /* text on bg: 17.3:1 */
+  --surface: var(--palette-light);
+  --text: var(--palette-navy);
+  --text-muted: var(--swp-muted-l);
+  --accent: var(--palette-orange2);   /* fill only; navy text on it 7.4:1 */
+  --accent-text: var(--swp-orange-text);
+  --on-accent: var(--palette-navy);
+  --ok: var(--swp-ok-l); --fix: var(--swp-fix-l); --stop: var(--swp-stop-l); --none: var(--swp-none-l);
+  --on-status: var(--palette-white);
+}
+[data-theme="dark"] {
+  --bg: var(--palette-navy);          /* text on bg: 17.3:1 */
+  --surface: var(--palette-navy2);
+  --text: var(--palette-white);
+  --text-muted: var(--swp-muted-d);
+  --accent: var(--palette-orange2);   /* 7.4:1 as text on navy */
+  --accent-text: var(--palette-orange2);
+  --on-accent: var(--palette-navy);
+  --ok: var(--swp-ok-d); --fix: var(--swp-fix-d); --stop: var(--swp-stop-d); --none: var(--swp-none-d);
+  --on-status: var(--palette-navy);
+}
