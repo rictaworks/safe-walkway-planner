@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 
@@ -8,7 +8,15 @@ export interface TestDatabase {
   readonly dispose: () => Promise<void>;
 }
 
-const MIGRATION_PATH = fileURLToPath(new URL("../../migrations/0001_init.sql", import.meta.url));
+const MIGRATIONS_DIR = fileURLToPath(new URL("../../migrations", import.meta.url));
+
+/** The migration files in the order of their names (0001, 0002, ...). */
+export function migrationFiles(): string[] {
+  return readdirSync(MIGRATIONS_DIR)
+    .filter((name) => name.endsWith(".sql"))
+    .sort()
+    .map((name) => `${MIGRATIONS_DIR}/${name}`);
+}
 
 export async function openEmptyDatabase(): Promise<TestDatabase> {
   const miniflare = new Miniflare(
@@ -37,10 +45,12 @@ export function splitStatements(sql: string): string[] {
     .filter((statement) => statement.length > 0);
 }
 
-/** Applies migrations/0001_init.sql to the database, in one batch, as a migration run would. */
+/** Applies every migration file to the database, in order, as a migration run would. */
 export async function applyMigrations(db: D1Database): Promise<void> {
-  const sql = readFileSync(MIGRATION_PATH, "utf8");
-  await db.batch(splitStatements(sql).map((statement) => db.prepare(statement)));
+  for (const file of migrationFiles()) {
+    const sql = readFileSync(file, "utf8");
+    await db.batch(splitStatements(sql).map((statement) => db.prepare(statement)));
+  }
 }
 
 /** Runs the test with a fresh migrated database, and disposes of it afterwards. */

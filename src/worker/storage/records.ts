@@ -6,6 +6,7 @@
 export interface MarkerRecord {
   readonly id: string;
   readonly siteId: string;
+  readonly endSide: "start" | "end";
 }
 
 export interface PlanRecord {
@@ -26,10 +27,10 @@ export async function findMarkerOfOwner(
   markerId: string,
 ): Promise<MarkerRecord | null> {
   const row = await db
-    .prepare("SELECT id, site_id FROM marker WHERE id = ? AND owner_session_id = ?")
+    .prepare("SELECT id, site_id, end_side FROM marker WHERE id = ? AND owner_session_id = ?")
     .bind(markerId, ownerId)
-    .first<{ id: string; site_id: string }>();
-  return row === null ? null : { id: row.id, siteId: row.site_id };
+    .first<{ id: string; site_id: string; end_side: "start" | "end" }>();
+  return row === null ? null : { id: row.id, siteId: row.site_id, endSide: row.end_side };
 }
 
 export async function findPlanOfOwner(

@@ -64,7 +64,18 @@ const ER_COLUMNS: Readonly<Record<string, readonly string[]>> = {
     "decided_at",
   ],
   plan_measure: ["id", "owner_session_id", "plan_id", "kind", "s1", "s2"],
-  sign: ["id", "owner_session_id", "plan_id", "s", "y", "audience", "content"],
+  // The last two columns are added by migrations/0002_sign_placement.sql (see its header).
+  sign: [
+    "id",
+    "owner_session_id",
+    "plan_id",
+    "s",
+    "y",
+    "audience",
+    "content",
+    "bottom_height_m",
+    "visible_to_pedestrians",
+  ],
   check_item: ["id", "owner_session_id", "plan_id", "kind", "severity", "sort_order"],
   marker: ["id", "owner_session_id", "site_id", "end_side"],
   inspection: [

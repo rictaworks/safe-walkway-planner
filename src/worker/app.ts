@@ -1,9 +1,22 @@
 import { Hono } from "hono";
 import { fail } from "./adapter/errors";
-import { attachSession, guardStateChanging } from "./adapter/session";
+import { attachSession, guardStateChanging, requireActive } from "./adapter/session";
 import { traceRequests } from "./adapter/trace";
 import type { AdapterEnv, AppOptions } from "./adapter/types";
 import { sessionRoute } from "./routes/session";
+import { endSessionRoute } from "./routes/session-end";
+import { completeSiteRoute, putOccupanciesRoute, putSettingsRoute, putSiteRoute, startSiteRoute } from "./routes/site";
+import {
+  approvePlanRoute,
+  createPlanRoute,
+  evaluatePlanRoute,
+  returnPlanRoute,
+  revisePlanRoute,
+  saveDraftRoute,
+  submitPlanRoute,
+} from "./routes/plans";
+import { recordFixRoute, recordInspectionRoute, summaryRoute } from "./routes/inspections";
+import { noticeRoute } from "./routes/notice";
 
 /**
  * Builds the HTTP application. The adapter middleware (trace, session, CSRF, and honeypot) runs
@@ -20,6 +33,26 @@ export function createApp(options: AppOptions = {}): Hono<AdapterEnv> {
   app.use("/api/*", attachSession(now));
   app.use("/api/*", guardStateChanging);
   app.get("/api/session", sessionRoute(now));
+
+  // Every other API route needs an active session. The routes below run after this guard.
+  app.use("/api/*", requireActive);
+  app.put("/api/site", putSiteRoute());
+  app.put("/api/site/occupancies", putOccupanciesRoute());
+  app.put("/api/settings", putSettingsRoute(now));
+  app.post("/api/site/start", startSiteRoute());
+  app.post("/api/site/complete", completeSiteRoute());
+  app.post("/api/plan/evaluate", evaluatePlanRoute());
+  app.post("/api/plans", createPlanRoute());
+  app.put("/api/plans/:planId", saveDraftRoute());
+  app.post("/api/plans/:planId/submit", submitPlanRoute(now));
+  app.post("/api/plans/:planId/approve", approvePlanRoute(now));
+  app.post("/api/plans/:planId/return", returnPlanRoute());
+  app.post("/api/plans/:planId/revise", revisePlanRoute());
+  app.post("/api/inspections", recordInspectionRoute(now));
+  app.post("/api/inspections/:inspectionId/fixes", recordFixRoute(now));
+  app.get("/api/inspections/summary", summaryRoute(now));
+  app.get("/api/notice/:markerId", noticeRoute(now));
+  app.post("/api/session/end", endSessionRoute());
 
   app.notFound((context) => fail(context, 404, "NOT_FOUND"));
   // The error itself is not logged: its message could hold data from the request. The trace
