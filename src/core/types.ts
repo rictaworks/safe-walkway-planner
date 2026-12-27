@@ -118,7 +118,7 @@ export interface CriteriaSet {
   readonly inspectionDeadlineJst: string | null;
 }
 
-/** Defect codes returned by the Domain Core: input validation (6.1) and overhead protection (6.6). */
+/** Defect codes returned by the Domain Core: input (6.1), overhead protection (6.6), signs (6.12), and plan assembly (6.13). */
 export type DefectCode =
   | "SEGMENT_LENGTH_INVALID"
   | "WIDTH_INVALID"
@@ -129,10 +129,33 @@ export type DefectCode =
   | "ACCESSIBILITY_REASON_REQUIRED"
   | "SETTING_MISSING"
   | "LOWEST_SHELF_TOO_LOW"
-  | "HEADROOM_INSUFFICIENT";
+  | "HEADROOM_INSUFFICIENT"
+  | "PEDESTRIAN_SIGN_MISSING"
+  | "SIGN_DIRECTS_TO_CARRIAGEWAY"
+  | "SIGN_IN_WALKWAY"
+  | "SELECTED_ROUTE_FAILS"
+  | "MEASURE_MISSING"
+  | "REASON_REQUIRED";
 
 /** One input defect. subject names the field, occupancy, or setting concerned. */
 export interface Defect {
   readonly code: DefectCode;
   readonly subject: string | null;
+}
+
+/** What a sign says (instructions.md 6.12). */
+export type SignContent = "pedestrian_route_guidance" | "carriageway_avoidance" | "other";
+
+/** A sign that the planner has placed. */
+export interface Sign {
+  readonly id: string;
+  readonly content: SignContent;
+  /** Position along the segment (m). Values below 0 or above the length are outside the segment. */
+  readonly s: number;
+  /** Distance from the building line (m). */
+  readonly y: number;
+  /** Height of the lower edge of the sign above the ground (m). */
+  readonly bottomHeight: number;
+  /** Whether the face of the sign is seen by pedestrians. */
+  readonly visibleToPedestrians: boolean;
 }
