@@ -3,21 +3,16 @@ import { conflict, failWith, invalidInput } from "../adapter/errors";
 import { newRandomToken } from "../adapter/ids";
 import { traceCore } from "../adapter/core-trace";
 import type { AdapterEnv } from "../adapter/types";
-import { evaluateRouteA, evaluateRouteB, evaluateRouteD, recommendRoute } from "../../core/routes";
-import type { PlannedMeasure } from "../../core/routes";
-import { assemblePlan, type Plan } from "../../core/plan";
 import { buildChecklist } from "../../core/checklist";
-import type { Defect, CriteriaSet } from "../../core/types";
-import { validateSegmentInput } from "../../core/validation";
+import type { CriteriaSet } from "../../core/types";
 import { transitionPlan, transitionSite } from "../../core/transitions";
 import { parseDraftBody, parseEvaluateBody, parseReturnBody } from "../input/plan";
 import { loadSite } from "../storage/site-input";
+import { assembleStored, evaluateSite, type Assembled } from "../planning";
 import { criteriaOf, notFound, ownerIdOf, readBody, traceIdOf } from "./context";
 import {
   findPlan,
   insertDraftPlan,
-  loadMeasures,
-  loadSigns,
   markDraft,
   markReturned,
   markSubmitted,
@@ -27,12 +22,6 @@ import {
   type StoredPlan,
 } from "../storage/plan-rows";
 import { loadMarkers } from "../storage/inspection-rows";
-
-/** The result of assembling a stored plan (6.13). A plan without a route cannot be assembled. */
-type Assembled =
-  | { readonly kind: "planned"; readonly plan: Plan }
-  | { readonly kind: "rejected"; readonly defects: readonly Defect[] }
-  | { readonly kind: "no_route" };
 
 type Refused = Exclude<Assembled, { readonly kind: "planned" }>;
 
@@ -52,21 +41,17 @@ export function evaluatePlanRoute() {
     if (!parsed.ok) {
       return invalidInput(context, parsed.field);
     }
-    const trace = traceIdOf(context);
-    const inputDefects = traceCore(trace, "validateSegmentInput", () => validateSegmentInput(site.input, criteria));
-    if (inputDefects.length > 0) {
-      return context.json({ inputDefects, recommended: null, evaluations: [] });
+    const result = evaluateSite(
+      site.input,
+      criteria,
+      parsed.value.planned,
+      parsed.value.temporaryWalkwayWidth,
+      traceIdOf(context),
+    );
+    if (result.inputDefects.length > 0) {
+      return context.json({ inputDefects: result.inputDefects, recommended: null, evaluations: [] });
     }
-    const routeContext = { input: site.input, criteria, planned: parsed.value.planned };
-    const evaluations = [
-      traceCore(trace, "evaluateRouteA", () => evaluateRouteA(routeContext)),
-      traceCore(trace, "evaluateRouteB", () =>
-        evaluateRouteB({ ...routeContext, temporaryWalkwayWidth: parsed.value.temporaryWalkwayWidth }),
-      ),
-      traceCore(trace, "evaluateRouteD", () => evaluateRouteD(routeContext)),
-    ];
-    const ranking = traceCore(trace, "recommendRoute", () => recommendRoute(evaluations));
-    return context.json({ inputDefects: [], recommended: ranking.recommended, evaluations: ranking.order });
+    return context.json({ inputDefects: [], recommended: result.recommended, evaluations: result.order });
   };
 }
 
@@ -224,28 +209,7 @@ async function assemble(context: Context<AdapterEnv>, owner: string, plan: Store
   if (site === null || criteria === null) {
     throw new Error("a session without its site or its settings");
   }
-  const route = plan.route;
-  const walkwayWidth = plan.temporaryWalkwayWidth;
-  if (route === null || walkwayWidth === null) {
-    return { kind: "no_route" };
-  }
-  const planned: PlannedMeasure[] = await loadMeasures(context.env.DB, owner, plan.id);
-  const signs = await loadSigns(context.env.DB, owner, plan.id);
-  const result = traceCore(traceIdOf(context), "assemblePlan", () =>
-    assemblePlan({
-      input: site.input,
-      criteria,
-      temporaryWalkwayWidth: walkwayWidth,
-      selectedRoute: route,
-      reason: plan.reason,
-      planned,
-      signs,
-    }),
-  );
-  if (result.status === "planned") {
-    return { kind: "planned", plan: result.plan };
-  }
-  return { kind: "rejected", defects: result.defects };
+  return assembleStored(context.env.DB, owner, plan, site.input, criteria, traceIdOf(context));
 }
 
 /** A plan that cannot be approved or submitted: no route chosen, or the defects of the assembly. */

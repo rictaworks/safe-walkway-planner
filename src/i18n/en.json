@@ -31,7 +31,9 @@
     "save": "Save",
     "next": "Next",
     "back": "Back",
-    "submit": "Submit"
+    "submit": "Submit",
+    "saved": "Changes saved.",
+    "remove": "Remove row"
   },
   "status": {
     "ok": "Passable",
@@ -95,7 +97,8 @@
       "s1": "s1 (m)",
       "s2": "s2 (m)",
       "y1": "y1 (m)",
-      "y2": "y2 (m)"
+      "y2": "y2 (m)",
+      "kind": "Kind of occupancy"
     },
     "title": "Occupancy",
     "step": "Step 2 of 3. Everything that takes sidewalk space, including existing obstacles such as tree pits.",
@@ -119,7 +122,8 @@
     "nav": {
       "back": "Back to site",
       "next": "Next, evaluate routes"
-    }
+    },
+    "needSite": "Please enter the site information on step 1 first."
   },
   "home": {
     "title": "The planner plans the walkway before the works start.",
@@ -202,7 +206,17 @@
       "signalized": "Signalized crosswalk",
       "marked": "Marked crosswalk without signals",
       "none": "No crosswalk"
-    }
+    },
+    "nav": {
+      "next": "Next: Occupancy"
+    },
+    "empty": "Please fill in the form and save your changes.",
+    "wheelchairsReason": "Reason why wheelchairs, strollers, and older people are not expected",
+    "tierHeight": "Height of protection shelf tier above ground in meters",
+    "tierReach": "Reach of protection shelf tier from building line in meters",
+    "roofHeadroom": "Headroom under covered walkway roof in meters (leave empty if none)",
+    "detourOn": "A detour to the opposite sidewalk is possible",
+    "crossingKind": "Type of nearest crossing for the detour"
   },
   "evaluate": {
     "title": "Evaluate routes",
@@ -240,7 +254,8 @@
     "measures": {
       "heading": "Measures for route {route}",
       "inPlan": "In the plan",
-      "notInPlan": "Not in the plan yet"
+      "notInPlan": "Not in the plan yet",
+      "add": "Add measure"
     },
     "measure": {
       "panel_separation": "A separation panel between the walkway and the work area.",
@@ -264,7 +279,8 @@
         "pedestrian_route_guidance": "A pedestrian route guidance sign.",
         "carriageway_avoidance": "A sign that tells pedestrians to walk on the roadway.",
         "other": "Any other sign."
-      }
+      },
+      "visible": "Visible to pedestrians"
     },
     "submit": {
       "label": "Submit plan",
@@ -275,7 +291,22 @@
     "reason": {
       "label": "Why this route"
     },
-    "selected": "Selected route: {route} - {name}"
+    "selected": "Selected route: {route} - {name}",
+    "routePick": "Route to plan",
+    "tempWidth": "Width of temporary walkway (m)",
+    "save": "Save plan",
+    "createPlan": "Create a new plan",
+    "noPlan": "Please create a plan to add measures and signs.",
+    "planVersion": "Plan version: {version}",
+    "columns": {
+      "kind": "Kind of measure",
+      "from": "Start along segment (m)",
+      "to": "End along segment (m)",
+      "content": "Sign content",
+      "position": "Position along segment (m)",
+      "distance": "Distance from building line (m)",
+      "bottomHeight": "Height of lower edge (m)"
+    }
   },
   "review": {
     "title": "Review plan",

@@ -1,5 +1,8 @@
 import type { PlannedMeasure, WalkwayStation } from "../../core/routes";
 import type { Occupancy, OccupancyKind, Segment, Sign } from "../../core/types";
+import { escapeText } from "../html";
+
+export { escapeText };
 
 /** The text of the diagram. It comes from src/i18n/en.json; the renderer writes no label itself. */
 export interface DiagramLabels {
@@ -378,14 +381,4 @@ function legendEntries(view: RouteDiagramView): string[] {
 /** A number as an attribute value with two decimals (metres or pixels). */
 function num(value: number): string {
   return value.toFixed(2);
-}
-
-/** Escapes the characters that are special in HTML and in attribute values. */
-export function escapeText(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }

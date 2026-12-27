@@ -17,6 +17,7 @@ import {
 } from "./routes/plans";
 import { recordFixRoute, recordInspectionRoute, summaryRoute } from "./routes/inspections";
 import { noticeRoute } from "./routes/notice";
+import { planEvaluatePageRoute, planOccupancyPageRoute, planSitePageRoute } from "./routes/pages";
 
 /**
  * Builds the HTTP application. The adapter middleware (trace, session, CSRF, and honeypot) runs
@@ -33,6 +34,10 @@ export function createApp(options: AppOptions = {}): Hono<AdapterEnv> {
   app.use("/api/*", attachSession(now));
   app.use("/api/*", guardStateChanging);
   app.get("/api/session", sessionRoute(now));
+  app.use("/plan/*", attachSession(now));
+  app.get("/plan/site", planSitePageRoute());
+  app.get("/plan/occupancy", planOccupancyPageRoute());
+  app.get("/plan/evaluate", planEvaluatePageRoute());
 
   // Every other API route needs an active session. The routes below run after this guard.
   app.use("/api/*", requireActive);
