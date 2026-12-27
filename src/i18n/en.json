@@ -1,0 +1,28 @@
+{
+  "diagram": {
+    "sidewalk": "Sidewalk",
+    "parking": "Parking lane",
+    "carriageway": "Carriageway",
+    "outside": "Opposite side",
+    "buildingLine": "Building line",
+    "curb": "Curb",
+    "walkway": "Temporary walkway",
+    "fence": "Safety fence",
+    "overheadProtection": "Overhead protection",
+    "protectionRange": "Protection zone",
+    "signGuidance": "Guidance sign",
+    "signOther": "Other sign",
+    "detour": "Detour path",
+    "occupancy": {
+      "hoarding": "Construction hoarding",
+      "block": "Block",
+      "material": "Stored materials",
+      "scaffold": "Scaffold legs",
+      "fixed": "Fixed obstacle",
+      "carriageway_fence": "Carriageway fence"
+    },
+    "legend": "Legend",
+    "start": "Start",
+    "finish": "Finish"
+  }
+}
