@@ -159,3 +159,15 @@ export interface Sign {
   /** Whether the face of the sign is seen by pedestrians. */
   readonly visibleToPedestrians: boolean;
 }
+
+/** A range of calendar dates in JST, as "YYYY-MM-DD" (both ends included). */
+export interface DatePeriod {
+  readonly from: string;
+  readonly to: string;
+}
+
+/** The site registration (P-01): the construction period and whether the walkway opens at night. */
+export interface SiteRegistration {
+  readonly period: DatePeriod;
+  readonly nightOpen: boolean;
+}
