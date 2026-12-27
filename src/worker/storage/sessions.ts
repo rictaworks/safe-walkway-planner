@@ -16,9 +16,46 @@ export interface SessionRecord {
   readonly createdAtMs: number;
 }
 
-interface SessionRow {
+/** A stored session with the values the request guard needs. Not for output. */
+export interface StoredSession {
+  readonly id: string;
+  readonly csrfToken: string;
+  readonly createdAtMs: number;
+  readonly lastSeenAtMs: number;
+}
+
+interface SessionDbRow {
   readonly id: string;
   readonly created_at: number;
+}
+
+interface StoredSessionDbRow {
+  readonly id: string;
+  readonly csrf_token: string;
+  readonly created_at: number;
+  readonly last_seen_at: number;
+}
+
+/** The stored session with the given id, or null. The caller decides whether it is still valid. */
+export async function findSessionRow(db: D1Database, sessionId: string): Promise<StoredSession | null> {
+  const row = await db
+    .prepare("SELECT id, csrf_token, created_at, last_seen_at FROM session WHERE id = ?")
+    .bind(sessionId)
+    .first<StoredSessionDbRow>();
+  if (row === null) {
+    return null;
+  }
+  return {
+    id: row.id,
+    csrfToken: row.csrf_token,
+    createdAtMs: row.created_at,
+    lastSeenAtMs: row.last_seen_at,
+  };
+}
+
+/** Records a request of the session at the given time, for the idle limit. */
+export async function touchSession(db: D1Database, sessionId: string, nowMs: number): Promise<void> {
+  await db.prepare("UPDATE session SET last_seen_at = ? WHERE id = ?").bind(nowMs, sessionId).run();
 }
 
 /**
@@ -128,7 +165,7 @@ export async function findCurrentSession(
   const row = await db
     .prepare("SELECT id, created_at FROM session WHERE id = ?")
     .bind(sessionId)
-    .first<SessionRow>();
+    .first<SessionDbRow>();
   if (row === null || !isSessionCurrent(row.created_at, nowMs)) {
     return null;
   }
