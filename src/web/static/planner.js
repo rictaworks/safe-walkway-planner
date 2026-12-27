@@ -1,4 +1,4 @@
-/* global document, window, fetch, CSS */
+/* global document, window, fetch, CSS, Node, NodeFilter */
 /*
  * Planner, reviewer and inspector pages: sends the forms and buttons to the internal API
  * (instructions.md 10.2). The text shown here comes from the message table of the page
@@ -225,6 +225,25 @@
     return `row-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   }
 
+  /**
+   * Replaces the index and id placeholders in every attribute and every text of a fragment that
+   * was cloned from a template. The row is built with DOM calls, never from a string of HTML.
+   */
+  function fillFragment(fragment, index, id) {
+    const replace = (text) => text.replace(/__INDEX__/g, String(index)).replace(/__ID__/g, id);
+    const walker = document.createTreeWalker(fragment, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        node.nodeValue = replace(node.nodeValue);
+      } else {
+        for (const attribute of node.attributes) {
+          attribute.value = replace(attribute.value);
+        }
+      }
+    }
+    return fragment;
+  }
+
   /** Adds a row from the template of the form. The index only has to be unique inside its list. */
   function addRow(button) {
     const form = button.closest("form");
@@ -233,8 +252,8 @@
     const template = form.querySelector(`template[data-template="${target}"]`);
     const index = Number(container.getAttribute("data-next") || container.querySelectorAll(":scope > [data-row]").length);
     container.setAttribute("data-next", String(index + 1));
-    const html = template.innerHTML.replace(/__INDEX__/g, String(index)).replace(/__ID__/g, newId());
-    container.insertAdjacentHTML("beforeend", html);
+    const row = fillFragment(template.content.cloneNode(true), index, newId());
+    container.appendChild(row);
   }
 
   /** Marks the chosen answer of one check item, and enables the record button once every item is answered. */

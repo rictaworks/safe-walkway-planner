@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { URL, fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import en from "../../src/i18n/en.json";
-import { dialogFindings, emojiFindings, hardcodedFindings, leafPaths, sourceFiles, unusedKeys } from "./scan";
+import { dialogFindings, emojiFindings, hardcodedFindings, leafPaths, sinkFindings, sourceFiles, unusedKeys } from "./scan";
 import { UNUSED_TEXT_ALLOWED } from "./unused-text";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -36,6 +36,24 @@ describe("emoji (CLAUDE.md: no emoji in src/ or src/web/static/)", () => {
 
   it("has no emoji in src/", () => {
     expect(scanSrc((file, text) => emojiFindings(file, text))).toEqual([]);
+  });
+});
+
+describe("HTML sinks in browser code (no text written as HTML into the page)", () => {
+  it("finds each sink", () => {
+    expect(sinkFindings("a.js", "container.insertAdjacentHTML('beforeend', html);")).toHaveLength(1);
+    expect(sinkFindings("a.js", "node.innerHTML = html;")).toHaveLength(1);
+    expect(sinkFindings("a.js", "node.outerHTML = html;")).toHaveLength(1);
+    expect(sinkFindings("a.js", "document.write(html);")).toHaveLength(1);
+  });
+
+  it("does not flag a read of innerHTML or a comparison", () => {
+    expect(sinkFindings("a.js", "const html = template.innerHTML; if (node.innerHTML == html) {}")).toEqual([]);
+  });
+
+  it("has no HTML sink in src/web/static", () => {
+    const findings = sourceFiles(join(ROOT, "src/web/static"), [".js"]).flatMap((file) => sinkFindings(file, readText(file)));
+    expect(findings).toEqual([]);
   });
 });
 
