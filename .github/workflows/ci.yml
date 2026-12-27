@@ -23,10 +23,12 @@ jobs:
         env:
           SEMGREP_SEND_METRICS: "off"
           SEMGREP_ENABLE_VERSION_CHECK: "0"
+        # The runner's default Python is too new for Semgrep 1.100.0 (protobuf fails to import),
+        # so uv runs Semgrep on a pinned Python 3.12.
         run: |
-          python3 -m venv "$RUNNER_TEMP/semgrep"
-          "$RUNNER_TEMP/semgrep/bin/pip" install --quiet "semgrep==1.100.0" "setuptools<80"
-          "$RUNNER_TEMP/semgrep/bin/semgrep" scan --config .semgrep --metrics=off --error .
+          python3 -m venv "$RUNNER_TEMP/uv"
+          "$RUNNER_TEMP/uv/bin/pip" install --quiet "uv==0.11.32"
+          "$RUNNER_TEMP/uv/bin/uv" tool run --python 3.12 --from "semgrep==1.100.0" --with "setuptools<80" semgrep scan --config .semgrep --metrics=off --error .
       - run: npm run typecheck
       - run: npm test
       - run: npx playwright install --with-deps chromium

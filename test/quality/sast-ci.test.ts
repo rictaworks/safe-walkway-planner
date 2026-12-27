@@ -25,6 +25,12 @@ describe("static analysis for HTML sinks", () => {
     expect(ci).toContain("scan --config .semgrep --metrics=off --error .");
   });
 
+  it("pins the runner tool (uv) and the Python version the scan runs on", () => {
+    const ci = readRepo(".github/workflows/ci.yml");
+    expect(ci).toMatch(/uv==\d+\.\d+\.\d+/);
+    expect(ci).toContain("--python 3.12");
+  });
+
   it("does not exclude the test folders from the scan", () => {
     const ignored = readRepo(".semgrepignore")
       .split("\n")
