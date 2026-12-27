@@ -1,0 +1,13 @@
+rules:
+  - id: no-html-string-sink
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Do not write HTML text into the page. Build the nodes with DOM calls
+      (createElement, textContent, cloneNode, appendChild) instead.
+    pattern-either:
+      - pattern: $NODE.insertAdjacentHTML(...)
+      - pattern: $NODE.innerHTML = $VALUE
+      - pattern: $NODE.outerHTML = $VALUE
+      - pattern: document.write(...)
+      - pattern: document.writeln(...)
