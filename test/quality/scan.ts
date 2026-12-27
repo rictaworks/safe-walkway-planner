@@ -6,7 +6,7 @@ import ts from "typescript";
 export interface Finding {
   readonly file: string;
   readonly line: number;
-  readonly rule: "dialog" | "emoji" | "text-node" | "attribute" | "response";
+  readonly rule: "dialog" | "emoji" | "sink" | "text-node" | "attribute" | "response";
   readonly text: string;
 }
 
@@ -100,6 +100,14 @@ export function hardcodedFindings(file: string, text: string): Finding[] {
 
   visit(source, false);
   return findings;
+}
+
+/** Writes of HTML text into a page: the sinks of cross-site scripting in browser code. */
+const HTML_SINK = /\binsertAdjacentHTML\s*\(|\b(inner|outer)HTML\s*=(?!=)|\bdocument\.write(ln)?\s*\(/g;
+
+/** HTML written as text into the page by the browser code (SAST sinks). */
+export function sinkFindings(file: string, text: string): Finding[] {
+  return matchesOf(file, text, "sink", HTML_SINK);
 }
 
 /** The dotted paths of the leaves of a text tree, such as "home.start". */
