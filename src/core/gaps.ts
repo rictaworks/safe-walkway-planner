@@ -1,3 +1,4 @@
+import { spanBoundaries } from "./spans";
 import { LENGTH_TOLERANCE_M } from "./tolerance";
 import type { Occupancy, Segment } from "./types";
 
@@ -30,7 +31,10 @@ export function computeSidewalkGaps(
   segment: Segment,
   occupancies: readonly Occupancy[],
 ): SubIntervalGaps[] {
-  const bounds = segmentBoundaries(segment.length, occupancies);
+  const bounds = spanBoundaries(
+    segment.length,
+    occupancies.flatMap((item) => [item.s1, item.s2]),
+  );
   const subIntervals: SubIntervalGaps[] = [];
   for (let index = 0; index + 1 < bounds.length; index += 1) {
     const s1 = bounds[index] ?? 0;
@@ -41,27 +45,6 @@ export function computeSidewalkGaps(
     subIntervals.push({ index, s1, s2, gaps: freeBands(covering, segment.sidewalkWidth) });
   }
   return subIntervals;
-}
-
-/** Sorted, de-duplicated boundaries of the sub-intervals, always starting at 0 and ending at the length. */
-function segmentBoundaries(length: number, occupancies: readonly Occupancy[]): number[] {
-  const candidates = [0, length, ...occupancies.flatMap((item) => [item.s1, item.s2])]
-    .filter((value) => Number.isFinite(value) && value >= -LENGTH_TOLERANCE_M && value <= length + LENGTH_TOLERANCE_M)
-    .map((value) => Math.min(length, Math.max(0, value)))
-    .sort((a, b) => a - b);
-
-  const kept: number[] = [];
-  for (const value of candidates) {
-    const last = kept[kept.length - 1];
-    if (last === undefined || value - last > LENGTH_TOLERANCE_M) {
-      kept.push(value);
-    }
-  }
-  if (kept.length >= 2) {
-    kept[0] = 0;
-    kept[kept.length - 1] = length;
-  }
-  return kept;
 }
 
 /** The part of the sidewalk, from the building line (0) to the curb, that no covering occupancy uses. */
