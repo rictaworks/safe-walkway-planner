@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { fail } from "./adapter/errors";
 import { attachSession, guardStateChanging, requireActive } from "./adapter/session";
+import { redirectPlainHttp } from "./adapter/https-redirect";
 import { securityHeaders } from "./adapter/security-headers";
 import { traceRequests } from "./adapter/trace";
 import type { AdapterEnv, AppOptions } from "./adapter/types";
@@ -38,6 +39,7 @@ export function createApp(options: AppOptions = {}): Hono<AdapterEnv> {
   const app = new Hono<AdapterEnv>();
 
   app.use("*", traceRequests);
+  app.use("*", redirectPlainHttp);
   app.use("*", securityHeaders);
   app.get("/health", (context) => context.json({ status: "ok" }));
 
