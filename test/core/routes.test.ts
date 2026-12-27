@@ -250,6 +250,15 @@ describe("evaluateRouteB (instructions.md 6.9)", () => {
     expect(required.requiredMeasures.map((m) => m.kind)).toContain("curb_slope");
   });
 
+  it("gives the temporary walkway as its walkway, from the outer edge of the sidewalk", () => {
+    const result = evaluateRouteB(routeBOf(contextOf(sampleSiteInput()), 1.5));
+    expect(result.walkway).toHaveLength(2);
+    expect(result.walkway[0]?.s).toBe(0);
+    expect(result.walkway[0]?.ya).toBeCloseTo(2.4, 6);
+    expect(result.walkway[0]?.yb).toBeCloseTo(3.9, 6);
+    expect(result.walkway[1]?.s).toBe(40);
+  });
+
   it("is not evaluated when the minimum vehicle lane width is not set", () => {
     const context = contextOf(sampleSiteInput());
     const unset = { ...context, criteria: { ...context.criteria, minVehicleLaneWidth: null } };

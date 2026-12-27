@@ -87,7 +87,7 @@ export interface RouteEvaluation {
   readonly verdict: RouteVerdict;
   readonly failCode: RouteFailCode | null;
   readonly shortfall: Shortfall | null;
-  /** Route A only. Empty for B and D. */
+  /** Route A: the walkway. Route B: the temporary walkway, as two stations. Empty for D. */
   readonly walkway: readonly WalkwayStation[];
   /** Empty when the route fails or is not evaluated. */
   readonly requiredMeasures: readonly RequiredMeasure[];
@@ -171,7 +171,12 @@ export function evaluateRouteB(context: RouteBContext): RouteEvaluation {
   if (isBelow(segment.outsideWidth, required)) {
     return failed("B", "B_NO_ENTRY");
   }
-  return outcome("B", measures, []);
+  // The temporary walkway lies from the outer edge of the sidewalk, along the whole segment.
+  const walkway: WalkwayStation[] = [
+    { s: 0, ya: segment.sidewalkWidth, yb: walkwayEnd },
+    { s: length, ya: segment.sidewalkWidth, yb: walkwayEnd },
+  ];
+  return outcome("B", measures, walkway);
 }
 
 /**
