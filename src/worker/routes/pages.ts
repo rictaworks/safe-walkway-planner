@@ -10,12 +10,18 @@ import {
   type SiteSnapshot,
 } from "../../web/templates/planner";
 import { escapeText } from "../../web/html";
+import { renderHomePage, renderAboutPage } from "../../web/templates/home";
+import { renderNoticePage } from "../../web/templates/notice";
+import { renderSettingsPage } from "../../web/templates/settings";
+import type { CriteriaSet } from "../../core/types";
+import criteriaJson from "../../samples/criteria.json";
 import { isoOf, traceIdOf } from "./context";
+import { noticeOf } from "./notice";
 import type { AdapterEnv } from "../adapter/types";
 import { loadSite } from "../storage/site-input";
 import { loadCriteria } from "../storage/criteria";
 import { findPlan, listPlansWithStatus, loadMeasures, loadSigns, type StoredPlan } from "../storage/plan-rows";
-import { findInspectionOn, listEntries, loadChecklistRows, loadResults } from "../storage/inspection-rows";
+import { findInspectionOn, listEntries, loadChecklistRows, loadMarkers, loadResults } from "../storage/inspection-rows";
 import { renderReviewPage, type ReviewView } from "../../web/templates/review";
 import { renderHistoryPage, renderInspectPage, type HistoryView, type InspectView } from "../../web/templates/inspect";
 import { protectionReach } from "../../core/protection";
@@ -55,8 +61,24 @@ function scriptMessages(): ScriptMessages {
   return { saved: en.common.saved, errors: en.errors };
 }
 
-function htmlPage(context: Context<AdapterEnv>, status: 200 | 401 | 404, title: string, csrfToken: string, current: ShellOptions["current"], body: string): Response {
-  const html = pageShell({ title, csrfToken, current, messages: scriptMessages(), body });
+/** The role and the step links of a page; the planner pages show the planner's steps. */
+interface PageFrame {
+  readonly role: ShellOptions["role"];
+  readonly steps: boolean;
+}
+
+const PLANNER_FRAME: PageFrame = { role: "planner", steps: true };
+
+function htmlPage(
+  context: Context<AdapterEnv>,
+  status: 200 | 401 | 404 | 409,
+  title: string,
+  csrfToken: string,
+  current: ShellOptions["current"],
+  body: string,
+  frame: PageFrame = PLANNER_FRAME,
+): Response {
+  const html = pageShell({ title, csrfToken, current, role: frame.role, steps: frame.steps, messages: scriptMessages(), body });
   return context.html(html, status, PAGE_HEADERS);
 }
 
@@ -266,4 +288,90 @@ export function historyPageRoute(now: () => number) {
     }
     return htmlPage(context, 200, en.history.title, session.csrfToken, "history", renderHistoryPage(view));
   };
+}
+
+/** The defaults that the settings page resets to: the reference values of the sample (instructions.md 1.3). */
+const SAMPLE_CRITERIA: CriteriaSet = criteriaJson;
+
+/** The frame of the pages that are not the planner's: no role and no planner steps. */
+const PUBLIC_FRAME: PageFrame = { role: null, steps: false };
+
+/** The frame of the notice for passers-by (5.4). */
+const PEDESTRIAN_FRAME: PageFrame = { role: "pedestrian", steps: false };
+
+/**
+ * The not-found page. A marker of another session and a missing marker get this same page, with the
+ * same text and status, and it names neither (instructions.md 11.3).
+ */
+function notFoundPage(context: Context<AdapterEnv>): Response {
+  return htmlPage(context, 404, "", "", null, `<p class="empty">${escapeText(en.errors.NOT_FOUND)}</p>`, PEDESTRIAN_FRAME);
+}
+
+/** GET /: the demo home, with the sample site and the role switch. Starting the demo is a separate step. */
+export function homePageRoute() {
+  return async (context: Context<AdapterEnv>): Promise<Response> => {
+    const session = sessionOf(context);
+    if (session.kind === "refused") {
+      return htmlPage(context, 200, "", "", null, renderHomePage({ active: false, site: null, startMarker: null }), PUBLIC_FRAME);
+    }
+    const stored = await loadSite(context.env.DB, session.owner);
+    if (stored === null) {
+      return htmlPage(context, 200, "", session.csrfToken, null, renderHomePage({ active: true, site: null, startMarker: null }), PUBLIC_FRAME);
+    }
+    const markers = await loadMarkers(context.env.DB, session.owner, stored.id);
+    const site = { registration: stored.registration, input: stored.input };
+    return htmlPage(
+      context,
+      200,
+      "",
+      session.csrfToken,
+      null,
+      renderHomePage({ active: true, site, startMarker: markers.start }),
+      PUBLIC_FRAME,
+    );
+  };
+}
+
+/** GET /n/{markerId}: the notice of the day for passers-by (W-01 to W-04). It needs no form and no session field. */
+export function noticePageRoute(now: () => number) {
+  return async (context: Context<AdapterEnv>): Promise<Response> => {
+    const session = sessionOf(context);
+    if (session.kind === "refused") {
+      return notFoundPage(context);
+    }
+    const result = await noticeOf(context.env.DB, session.owner, context.req.param("markerId") ?? "", now, traceIdOf(context));
+    if (result.kind === "missing") {
+      return notFoundPage(context);
+    }
+    if (result.kind === "broken") {
+      throw new Error("an active session has no site");
+    }
+    if (result.kind === "refused") {
+      return htmlPage(context, 409, "", "", null, `<p class="empty">${escapeText(en.errors[result.code])}</p>`, PEDESTRIAN_FRAME);
+    }
+    return htmlPage(context, 200, "", "", null, renderNoticePage(result), PEDESTRIAN_FRAME);
+  };
+}
+
+/** GET /settings: the criteria set of the session, with the defaults to reset to (instructions.md 10.1). */
+export function settingsPageRoute() {
+  return async (context: Context<AdapterEnv>): Promise<Response> => {
+    const session = sessionOf(context);
+    if (session.kind === "refused") {
+      return refusedPage(context, session.code);
+    }
+    const criteria = await loadCriteria(context.env.DB, session.owner);
+    if (criteria === null) {
+      const body = `<p class="empty">${escapeText(en.errors.SETTING_MISSING)}</p>`;
+      return htmlPage(context, 409, "", session.csrfToken, "settings", body, PUBLIC_FRAME);
+    }
+    const body = renderSettingsPage({ criteria, defaults: SAMPLE_CRITERIA });
+    return htmlPage(context, 200, en.settings.title, session.csrfToken, "settings", body, PUBLIC_FRAME);
+  };
+}
+
+/** GET /about: what the demo is and is not, and where its data goes. It needs no session. */
+export function aboutPageRoute() {
+  return (context: Context<AdapterEnv>): Response =>
+    htmlPage(context, 200, en.about.title, "", "about", renderAboutPage(), PUBLIC_FRAME);
 }

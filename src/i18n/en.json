@@ -151,7 +151,9 @@
         "text": "See the page a passer-by gets after scanning the sign at the start of the works.",
         "open": "Open notice"
       }
-    }
+    },
+    "start": "Start demo with a fictional site",
+    "noNotice": "A notice will be available once the walkway plan is approved."
   },
   "about": {
     "title": "About Safe Walkway Planner",
@@ -362,11 +364,12 @@
     },
     "today": "Today's status: {date}",
     "checked": {
-      "ok": "Today's check passed at {time}.",
-      "fix_today": "Checked at {time}. Something on the walkway is being fixed today. Take care.",
-      "stop": "Closed after the check at {time}.",
+      "ok": "The walkway was inspected today and is clear for use.",
+      "fix_today": "The walkway is open, but please take care. A problem found today must be fixed today.",
+      "stop": "The walkway is currently closed for safety reasons.",
       "missed": "Today's check has not been done. Take extra care.",
-      "finished": "The works here have finished."
+      "finished": "The works here have finished.",
+      "notYet": "The walkway has not been inspected yet today."
     },
     "thanks": "Thank you for your patience.",
     "period": "The works affect this sidewalk from {from} to {to}.",
