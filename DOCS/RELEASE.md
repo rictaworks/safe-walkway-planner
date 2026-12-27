@@ -5,6 +5,24 @@ This document describes how the maintainer releases a version of Safe Walkway Pl
 
 This document and the release notes are public. The sample site in the demo is fictional. Do not write a real company, facility or person name.
 
+## Version number
+The version has three parts, each two digits: MAJOR.MINOR.PATCH, for example 01.00.01. Start from the last published tag and raise the part that matches the largest change in the release:
+- MAJOR: a change that breaks existing users, data or links, such as a removed or renamed page or API route, or a data format that older code cannot read.
+- MINOR: a new page, API route or feature, with existing behavior kept working.
+- PATCH: a bug fix, an internal change, a CI or test change, a dependency change, or a documentation change that does not change behavior for users.
+
+When a higher part goes up, the lower parts go back to 00. A published tag is never moved or reused.
+
+## Tag format
+Every tag is an annotated tag made with `git tag -a <version>`. Give the tag the version as its name, for example 01.00.01.
+
+## Required attachments
+Each GitHub Release attaches these files:
+1. `safe-walkway-planner-<version>.tar.gz`, the source archive of the tagged commit, made with `git archive --format=tar.gz --prefix=safe-walkway-planner-<version>/ <version>`.
+2. `SHA256SUMS`, the SHA-256 digest of each attached file, in the form that `sha256sum` prints.
+
+The release notes name each attachment and give its SHA-256 digest.
+
 ## Requirements
 Node.js 22 or later, npm, git, a Cloudflare account with Workers and D1 available, and a GitHub account with write access to the repository.
 
@@ -48,12 +66,20 @@ Check the site by following these steps:
 4. Press "End demo" to end the session.
 
 ## Tag and GitHub Release
-1. Create an annotated tag named with the version, for example 01.00.00, on the release commit.
+1. Create an annotated tag named with the version, for example 01.00.01, on the release commit (see Version number and Tag format above).
 2. Push the tag with `git push origin` and the tag name.
-3. Create a release from the tag. Use the version as the title, and write notes that list the changes from the merged pull requests. The release can be made on the GitHub web page or with `gh release create` and a notes file.
+3. Create the source archive and `SHA256SUMS` (see Required attachments), and check the gate stage G on the tag.
+4. Create a release from the tag. Use the version as the title, and write notes that list the changes from the merged pull requests, the attachments with their SHA-256 digests, and the version reason. The release can be made on the GitHub web page or with `gh release create`, a notes file and the attachment files.
 
 ## Security gate
 The release security gate (SAST) must scan the repository root, which is `.`. The planner script no longer uses HTML string sinks, so the gate needs no exclusion for it. The repository CI runs the same check with Semgrep 1.100.0, with the rule in `.semgrep/html-sinks.yml`.
+
+The order of the gate stages for a release is:
+1. Stages B, C, D and F on the release commit, before the deploy.
+2. Stage E on the live site, after the deploy and before the GitHub Release is published.
+3. Stage G on the tag, after the tag is made and before the GitHub Release is published.
+
+A release is published only when every stage passes.
 
 ## Rollback
 To return to an earlier version:
