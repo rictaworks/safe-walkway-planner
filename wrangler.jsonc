@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers configuration for the demo edition.
+  // Deployment is run from the maintainer's own machine. See instructions.md 9.2.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "safe-walkway-planner",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./src/web/static"
+  }
+}
