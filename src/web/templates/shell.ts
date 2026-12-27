@@ -12,7 +12,11 @@ export interface ShellOptions {
   readonly title: string;
   /** The CSRF token of the session. Empty when the page has no session. */
   readonly csrfToken: string;
-  readonly current: "site" | "occupancy" | "evaluate" | "review" | "inspect" | "history" | null;
+  readonly current: "site" | "occupancy" | "evaluate" | "review" | "inspect" | "history" | "settings" | "about" | null;
+  /** The role shown in the header, or null for a page that has no role. */
+  readonly role: "planner" | "reviewer" | "inspector" | "pedestrian" | null;
+  /** Whether the planner and inspector steps are listed in the header. The notice for passers-by lists none. */
+  readonly steps: boolean;
   readonly messages: ScriptMessages;
   readonly body: string;
 }
@@ -37,7 +41,19 @@ export function pageShell(options: ShellOptions): string {
       return `<a href="${item.href}"${current}>${escapeText(item.label)}</a>`;
     })
     .join("");
-  const role = en.common.roleLabel.replace("{role}", en.common.roles.planner);
+  const roleLine =
+    options.role === null ? "" : `<p class="role">${escapeText(en.common.roleLabel.replace("{role}", en.common.roles[options.role]))}</p>`;
+  const stepLinks = options.steps ? `<nav aria-label="${escapeText(en.common.appName)}">${navigation}</nav>` : "";
+  const footerLinks = [
+    { key: null, href: "/", label: en.common.backHome },
+    { key: "settings" as const, href: "/settings", label: en.common.nav.settings },
+    { key: "about" as const, href: "/about", label: en.common.nav.about },
+  ]
+    .map((item) => {
+      const current = item.key !== null && item.key === options.current ? ' aria-current="page"' : "";
+      return `<a href="${item.href}"${current}>${escapeText(item.label)}</a>`;
+    })
+    .join("");
   return [
     "<!DOCTYPE html>",
     '<html lang="en">',
@@ -52,8 +68,8 @@ export function pageShell(options: ShellOptions): string {
     '<header class="top">',
     `<p class="brand">${escapeText(en.common.appName)}</p>`,
     `<p class="badge">${escapeText(en.common.demoBadge)}</p>`,
-    `<p class="role">${escapeText(role)}</p>`,
-    `<nav aria-label="${escapeText(en.common.appName)}">${navigation}</nav>`,
+    roleLine,
+    stepLinks,
     "</header>",
     '<main class="page">',
     options.body,
@@ -61,6 +77,7 @@ export function pageShell(options: ShellOptions): string {
     '<footer class="notice">',
     `<p>${escapeText(en.common.notReplace)}</p>`,
     `<p>${escapeText(en.common.fictional)} ${escapeText(en.common.erasedDaily)}</p>`,
+    `<nav class="footer-nav" aria-label="${escapeText(en.common.appName)}">${footerLinks}</nav>`,
     "</footer>",
     `<script id="page-messages" type="application/json">${scriptJson(options.messages)}</script>`,
     '<script src="/planner.js" defer></script>',

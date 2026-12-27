@@ -67,6 +67,10 @@
     if (kind === "good") {
       return element.value === "" ? undefined : element.value === "true";
     }
+    if (kind === "text-or-null") {
+      const text = element.value.trim();
+      return text === "" ? null : text;
+    }
     if (kind === "number" || kind === "number-or-null") {
       const text = element.value.trim();
       if (text === "") {
