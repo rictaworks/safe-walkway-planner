@@ -118,7 +118,7 @@ export interface CriteriaSet {
   readonly inspectionDeadlineJst: string | null;
 }
 
-/** Error codes returned by validation (6.1). */
+/** Defect codes returned by the Domain Core: input validation (6.1) and overhead protection (6.6). */
 export type DefectCode =
   | "SEGMENT_LENGTH_INVALID"
   | "WIDTH_INVALID"
@@ -127,7 +127,9 @@ export type DefectCode =
   | "HEIGHT_INVALID"
   | "SHELF_ABOVE_WORK"
   | "ACCESSIBILITY_REASON_REQUIRED"
-  | "SETTING_MISSING";
+  | "SETTING_MISSING"
+  | "LOWEST_SHELF_TOO_LOW"
+  | "HEADROOM_INSUFFICIENT";
 
 /** One input defect. subject names the field, occupancy, or setting concerned. */
 export interface Defect {
