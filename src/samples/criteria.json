@@ -1,0 +1,16 @@
+{
+  "minWidthNotAccessible": 0.75,
+  "minWidthAccessible": 0.9,
+  "minWidthBusy": 1.5,
+  "minHeadroom": 2.1,
+  "protectionDistanceMin": 5,
+  "protectionAngleDeg": 75,
+  "shelfOneTierHeight": 10,
+  "shelfTwoTierHeight": 20,
+  "lowestShelfMaxGap": 10,
+  "minVehicleLaneWidth": 3,
+  "maxCrossingDistance": 50,
+  "signAdvanceDistance": 10,
+  "widthTolerance": 0.1,
+  "inspectionDeadlineJst": "08:00"
+}
