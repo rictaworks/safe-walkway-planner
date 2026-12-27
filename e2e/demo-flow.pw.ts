@@ -12,6 +12,16 @@ function watchErrors(page: Page): string[] {
   return problems;
 }
 
+/**
+ * Runs an action that makes the page reload itself (data-reload), and returns once the reloaded page has loaded.
+ * Without the wait, the test's next navigation can cancel that reload (net::ERR_ABORTED).
+ */
+async function reloadAfter(page: Page, action: () => Promise<void>): Promise<void> {
+  const loaded = page.waitForEvent("load");
+  await action();
+  await loaded;
+}
+
 test("demo flow: start, plan, approve, start the works, check, and the notice for passers-by", async ({ page }) => {
   const problems = watchErrors(page);
 
@@ -46,23 +56,23 @@ test("demo flow: start, plan, approve, start the works, check, and the notice fo
     await row.locator('input[name$=".visibleToPedestrians"]').check();
   }
   const planSaved = page.waitForResponse((r) => r.url().includes("/api/plans/") && r.request().method() === "PUT");
-  await page.locator('button[data-action="save-plan"]').click();
+  await reloadAfter(page, () => page.locator('button[data-action="save-plan"]').click());
   expect((await planSaved).status()).toBe(200);
   const submitted = page.waitForResponse((r) => r.url().includes("/submit") && r.request().method() === "POST");
-  await page.locator('button[data-action="submit-plan"]').click();
+  await reloadAfter(page, () => page.locator('button[data-action="submit-plan"]').click());
   expect((await submitted).status()).toBe(200);
 
   // Reviewer: the submitted plan is approved.
   await page.goto("/review");
   await expect(page.locator("article.review-plan")).toHaveCount(1);
   const approved = page.waitForResponse((r) => r.url().includes("/approve") && r.request().method() === "POST");
-  await page.getByRole("button", { name: "Approve plan" }).click();
+  await reloadAfter(page, () => page.getByRole("button", { name: "Approve plan" }).click());
   expect((await approved).status()).toBe(200);
 
   // Inspector: the works start, and the day's check is recorded with every item good.
   await page.goto("/inspect");
   const started = page.waitForResponse((r) => r.url().includes("/api/site/start") && r.request().method() === "POST");
-  await page.locator('button[data-action="post"]:has-text("Record start of works")').click();
+  await reloadAfter(page, () => page.locator('button[data-action="post"]:has-text("Record start of works")').click());
   expect((await started).status()).toBe(200);
   await page.goto("/inspect");
   const items = page.locator(".check-item");
@@ -72,7 +82,7 @@ test("demo flow: start, plan, approve, start the works, check, and the notice fo
   }
   await page.locator('input[name="measuredWidth"]').fill("1.8");
   const recorded = page.waitForResponse((r) => r.url().includes("/api/inspections") && r.request().method() === "POST");
-  await page.locator('button[data-action="submit-form"][data-require-all="true"]').click();
+  await reloadAfter(page, () => page.locator('button[data-action="submit-form"][data-require-all="true"]').click());
   expect((await recorded).status()).toBe(201);
 
   // Passer-by: the notice at the start end, with the route in large text at the top.
