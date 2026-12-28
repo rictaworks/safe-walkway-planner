@@ -152,9 +152,16 @@ fieldset {
   border-radius: 6px;
 }
 
+/* A field may shrink to the row: a select is as wide as its longest option otherwise (390 px phones). */
 .row .field {
   flex: 1 1 120px;
+  min-width: 0;
   margin: 0;
+}
+
+.row .field select {
+  width: 100%;
+  min-width: 0;
 }
 
 button,
@@ -403,13 +410,16 @@ button[aria-pressed="true"] {
 .criteria td {
   text-align: left;
   vertical-align: top;
-  padding: 8px;
+  padding: 8px 4px;
   border-bottom: 1px solid var(--line);
 }
 
+/* The inputs shrink on a 390 px phone; the table then fits the screen. */
 .criteria input {
   min-height: 44px;
-  width: 10rem;
+  width: 100%;
+  max-width: 10rem;
+  min-width: 0;
   font-size: 1rem;
 }
 
