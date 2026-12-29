@@ -55,3 +55,15 @@ test("the settings page fits a 390 px phone screen", async ({ page }) => {
   await expect(page.locator("table.criteria")).toBeVisible();
   expect(await overflowOf(page)).toBeLessThanOrEqual(0);
 });
+
+for (const [path, heading] of [
+  ["/legal", "Terms"],
+  ["/lp", "Overview"],
+  ["/manual", "Manual"],
+] as const) {
+  test(`the ${path} page fits a 390 px phone screen`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    expect(await overflowOf(page)).toBeLessThanOrEqual(0);
+  });
+}

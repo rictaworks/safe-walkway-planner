@@ -175,6 +175,95 @@
       "text": "Released under the license in the repository's LICENSE file. Site data stays in each installation's database, not in the source repository."
     }
   },
+  "legal": {
+    "title": "Terms",
+    "intro": "Legal information and terms for using the Safe Walkway Planner demo.",
+    "sections": [
+      {
+        "heading": "Purpose and what it does not replace",
+        "paragraphs": [
+          "Safe Walkway Planner is a demo. It plans a safe walkway for people on foot beside a building site, and it records the daily check of that walkway.",
+          "The demo does not replace road occupancy permits, traffic control procedures, or instructions from site staff."
+        ]
+      },
+      {
+        "heading": "Demo data",
+        "paragraphs": [
+          "All demo data is erased every day at 03:00 JST.",
+          "The sample site is fictional, and all names and figures in the demo are fictional.",
+          "If the operator sets an analytics measurement ID, each page loads an analytics tag from its provider. When it is not set, no analytics tag is loaded."
+        ]
+      },
+      {
+        "heading": "Use and limits",
+        "paragraphs": [
+          "There is no login. Anyone can open the pages of the demo.",
+          "Start a demo session from the home page with the button \"Start demo with a fictional site\".",
+          "A session ends after 30 minutes without a request, or 12 hours after it started, whichever comes first. The button \"End demo\" ends it at once."
+        ]
+      },
+      {
+        "heading": "Open source license and warranty",
+        "paragraphs": [
+          "The software is open source under the MIT License, in the LICENSE file of the repository.",
+          "The software is provided as is, without warranty."
+        ]
+      }
+    ],
+    "contact": {
+      "heading": "Contact",
+      "operator": "The operator of this copy of the demo is {operatorName}.",
+      "email": "Contact: {contactEmail}.",
+      "notSet": "The contact details are not set for this copy of the demo."
+    }
+  },
+  "overview": {
+    "title": "Overview",
+    "intro": "An overview of the Safe Walkway Planner demo and its capabilities.",
+    "sections": [
+      {
+        "heading": "What the demo is",
+        "paragraphs": [
+          "Safe Walkway Planner is a demo. It plans a safe walkway for people on foot beside a building site, and it records the daily check of that walkway.",
+          "The software is built with Cloudflare Workers and a D1 database. The demo needs no API key and no external service.",
+          "If the operator sets an analytics measurement ID, each page loads an analytics tag from its provider. When it is not set, no analytics tag is loaded."
+        ]
+      },
+      {
+        "heading": "Who it is for",
+        "paragraphs": [
+          "The demo is for people who want to see how a walkway plan and its daily check work: planners, reviewers, inspectors, and pedestrians who walk beside a site."
+        ]
+      },
+      {
+        "heading": "Main features",
+        "paragraphs": [
+          "The demo includes four roles. A planner enters the site and occupancies, evaluates routes A, B and D, adds measures and signs, and submits a plan. A reviewer approves or returns a submitted plan.",
+          "An inspector records the daily check of each item, the narrowest measured width and fixes, and the start and completion of the works.",
+          "A pedestrian reads the notice at the walkway, which shows the route in large text, a detour if there is one, today's status, and the instruction to follow site staff.",
+          "Route A stays on the sidewalk. Route B uses a fenced lane in the carriageway next to the works. Route D is a detour to the opposite sidewalk, with crossings at signalized crosswalks.",
+          "The settings page shows the criteria set. The values can be changed for the current session only.",
+          "The notice for passers-by is shown at a marker, which is created when a plan is first approved."
+        ]
+      }
+    ]
+  },
+  "manual": {
+    "title": "Manual",
+    "intro": "Instructions to operate the Safe Walkway Planner demo.",
+    "steps": [
+      "On the home page, press \"Start demo with a fictional site\".",
+      "Open Site, and press \"Save\" at the bottom of the form.",
+      "Open Evaluate, press \"Create a new plan\", and select route B.",
+      "Press \"Add measure\" for each measure of route B, and choose the measure. Press \"Add sign\" for each sign, and fill in its position.",
+      "Press \"Save plan\", then \"Submit plan\".",
+      "Open Review, and press \"Approve plan\".",
+      "Open Inspect, and press \"Record start of works\".",
+      "Mark each check item \"Good\" or \"Bad\", enter the narrowest measured width, and press \"Save check\".",
+      "Return to the home page, and open the notice for passers-by to see the route and today's status.",
+      "Press \"End demo\" to end the session."
+    ]
+  },
   "site": {
     "title": "Site",
     "step": "Step 1 of 3. Enter what is on site before the works start. Lengths are in meters.",
