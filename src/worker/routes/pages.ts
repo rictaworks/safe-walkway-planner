@@ -11,6 +11,7 @@ import {
 } from "../../web/templates/planner";
 import { escapeText } from "../../web/html";
 import { renderHomePage, renderAboutPage } from "../../web/templates/home";
+import { renderLegalPage, renderManualPage, renderOverviewPage } from "../../web/templates/info";
 import { renderNoticePage } from "../../web/templates/notice";
 import { renderSettingsPage } from "../../web/templates/settings";
 import type { CriteriaSet } from "../../core/types";
@@ -383,4 +384,25 @@ export function settingsPageRoute() {
 export function aboutPageRoute() {
   return (context: Context<AdapterEnv>): Response =>
     htmlPage(context, 200, en.about.title, "", "about", renderAboutPage(), PUBLIC_FRAME);
+}
+
+/** The terms page at /legal: the legal text, with the operator and the contact of this copy. */
+export function legalPageRoute() {
+  return (context: Context<AdapterEnv>): Response => {
+    const site = context.get("siteConfig");
+    const contact = { operatorName: site.operatorName, contactEmail: site.contactEmail };
+    return htmlPage(context, 200, en.legal.title, "", null, renderLegalPage(contact), PUBLIC_FRAME);
+  };
+}
+
+/** The overview page at /lp. */
+export function overviewPageRoute() {
+  return (context: Context<AdapterEnv>): Response =>
+    htmlPage(context, 200, en.overview.title, "", null, renderOverviewPage(), PUBLIC_FRAME);
+}
+
+/** The manual page at /manual. */
+export function manualPageRoute() {
+  return (context: Context<AdapterEnv>): Response =>
+    htmlPage(context, 200, en.manual.title, "", null, renderManualPage(), PUBLIC_FRAME);
 }
