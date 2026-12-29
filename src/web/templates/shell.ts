@@ -20,6 +20,8 @@ export interface ShellOptions {
   readonly messages: ScriptMessages;
   /** The GA4 measurement ID, or null: the analytics script is included only with an ID. */
   readonly ga4MeasurementId: string | null;
+  /** The theme of the page, as the mock names it: light, or dark for Demo Home and the notice at night. */
+  readonly theme: "light" | "dark";
   /** The consult button's link, or null: the button is shown only with a link. */
   readonly consultUrl: string | null;
   /** The header link back to the list of demos, or null: the link is shown only with a link. */
@@ -73,7 +75,7 @@ export function pageShell(options: ShellOptions): string {
     .join("");
   return [
     "<!DOCTYPE html>",
-    '<html lang="en">',
+    `<html lang="en" data-theme="${options.theme}">`,
     "<head>",
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',

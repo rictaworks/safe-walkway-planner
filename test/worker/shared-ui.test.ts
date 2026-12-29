@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { URL, fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/worker/app";
 import en from "../../src/i18n/en.json";
@@ -73,15 +70,4 @@ describe("shared demo UI on every page (issue 51)", () => {
         expect(footer).toContain(`<a href="/manual">${escapeText(en.common.footerManual)}</a>`);
       }
     }));
-});
-
-describe("light theme only (issue 51)", () => {
-  const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-  const css = readFileSync(join(ROOT, "src/web/static/app.css"), "utf8");
-
-  it("fixes the colour scheme to light and never branches on the system colour scheme", () => {
-    expect(css).toContain("color-scheme: light;");
-    expect(css).not.toContain("prefers-color-scheme");
-    expect(css).not.toContain("color-scheme: dark");
-  });
 });

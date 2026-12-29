@@ -65,9 +65,10 @@ function scriptMessages(): ScriptMessages {
 interface PageFrame {
   readonly role: ShellOptions["role"];
   readonly steps: boolean;
+  readonly theme: ShellOptions["theme"];
 }
 
-const PLANNER_FRAME: PageFrame = { role: "planner", steps: true };
+const PLANNER_FRAME: PageFrame = { role: "planner", steps: true, theme: "light" };
 
 function htmlPage(
   context: Context<AdapterEnv>,
@@ -85,6 +86,7 @@ function htmlPage(
     current,
     role: frame.role,
     steps: frame.steps,
+    theme: frame.theme,
     messages: scriptMessages(),
     ga4MeasurementId: site.ga4MeasurementId,
     consultUrl: site.consultUrl,
@@ -306,10 +308,18 @@ export function historyPageRoute(now: () => number) {
 const SAMPLE_CRITERIA: CriteriaSet = criteriaJson;
 
 /** The frame of the pages that are not the planner's: no role and no planner steps. */
-const PUBLIC_FRAME: PageFrame = { role: null, steps: false };
+const PUBLIC_FRAME: PageFrame = { role: null, steps: false, theme: "light" };
+
+/** The frame of Demo Home, which is in the dark theme (app-ui mock). */
+const HOME_FRAME: PageFrame = { role: null, steps: false, theme: "dark" };
 
 /** The frame of the notice for passers-by (5.4). */
-const PEDESTRIAN_FRAME: PageFrame = { role: "pedestrian", steps: false };
+const PEDESTRIAN_FRAME: PageFrame = { role: "pedestrian", steps: false, theme: "light" };
+
+/** The frame of the notice: dark for a walkway open at night, light otherwise (app-ui mock). */
+function noticeFrame(nightOpen: boolean): PageFrame {
+  return { ...PEDESTRIAN_FRAME, theme: nightOpen ? "dark" : "light" };
+}
 
 /**
  * The not-found page. A marker of another session and a missing marker get this same page, with the
@@ -324,11 +334,11 @@ export function homePageRoute() {
   return async (context: Context<AdapterEnv>): Promise<Response> => {
     const session = sessionOf(context);
     if (session.kind === "refused") {
-      return htmlPage(context, 200, "", "", null, renderHomePage({ active: false, site: null, startMarker: null }), PUBLIC_FRAME);
+      return htmlPage(context, 200, "", "", null, renderHomePage({ active: false, site: null, startMarker: null }), HOME_FRAME);
     }
     const stored = await loadSite(context.env.DB, session.owner);
     if (stored === null) {
-      return htmlPage(context, 200, "", session.csrfToken, null, renderHomePage({ active: true, site: null, startMarker: null }), PUBLIC_FRAME);
+      return htmlPage(context, 200, "", session.csrfToken, null, renderHomePage({ active: true, site: null, startMarker: null }), HOME_FRAME);
     }
     const markers = await loadMarkers(context.env.DB, session.owner, stored.id);
     const site = { registration: stored.registration, input: stored.input };
@@ -339,7 +349,7 @@ export function homePageRoute() {
       session.csrfToken,
       null,
       renderHomePage({ active: true, site, startMarker: markers.start }),
-      PUBLIC_FRAME,
+      HOME_FRAME,
     );
   };
 }
@@ -361,7 +371,7 @@ export function noticePageRoute(now: () => number) {
     if (result.kind === "refused") {
       return htmlPage(context, 409, "", "", null, `<p class="empty">${escapeText(en.errors[result.code])}</p>`, PEDESTRIAN_FRAME);
     }
-    return htmlPage(context, 200, "", "", null, renderNoticePage(result), PEDESTRIAN_FRAME);
+    return htmlPage(context, 200, "", "", null, renderNoticePage(result), noticeFrame(result.nightOpen));
   };
 }
 

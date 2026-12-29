@@ -20,6 +20,8 @@ export type NoticeResult =
       readonly parts: readonly GuidancePart[];
       readonly date: string;
       readonly period: SiteRegistration["period"];
+      /** Whether the walkway is open at night: the notice then uses the dark theme. */
+      readonly nightOpen: boolean;
     }
   /** A marker that is missing or belongs to another session: both are answered the same way (11.3). */
   | { readonly kind: "missing" }
@@ -74,7 +76,15 @@ export async function noticeOf(
   const parts = traceCore(traceId, "pedestrianGuidance", () =>
     pedestrianGuidance(plan, status.notice, end, site.registration.period),
   );
-  return { kind: "found", notice: status.notice, end, parts, date, period: site.registration.period };
+  return {
+    kind: "found",
+    notice: status.notice,
+    end,
+    parts,
+    date,
+    period: site.registration.period,
+    nightOpen: site.registration.nightOpen,
+  };
 }
 
 /** GET /api/notice/{markerId}: the notice of the day at a marker (6.18 and 6.19). */
