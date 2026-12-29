@@ -1,4 +1,5 @@
 import type { Env } from "../env";
+import type { SiteConfig } from "../site-config";
 
 /** What the request guard knows about the session of a request. The id is kept for the server only. */
 export type SessionState =
@@ -12,6 +13,8 @@ export interface AdapterVariables {
   session: SessionState;
   /** The error code of a rejected request, or null when the request was not rejected. */
   failure: string | null;
+  /** The deploy-specific values of the copy of the demo, set for every request after the health check. */
+  siteConfig: SiteConfig;
 }
 
 export interface AdapterEnv {

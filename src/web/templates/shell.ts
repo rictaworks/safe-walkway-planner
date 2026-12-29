@@ -18,6 +18,8 @@ export interface ShellOptions {
   /** Whether the planner and inspector steps are listed in the header. The notice for passers-by lists none. */
   readonly steps: boolean;
   readonly messages: ScriptMessages;
+  /** The GA4 measurement ID, or null: the analytics script is included only with an ID. */
+  readonly ga4MeasurementId: string | null;
   readonly body: string;
 }
 
@@ -63,6 +65,9 @@ export function pageShell(options: ShellOptions): string {
     `<title>${escapeText(en.common.appName)}${options.title === "" ? "" : ": " + escapeText(options.title)}</title>`,
     `<meta name="csrf-token" content="${escapeText(options.csrfToken)}">`,
     '<link rel="stylesheet" href="/app.css">',
+    ...(options.ga4MeasurementId === null
+      ? []
+      : [`<meta name="ga4-measurement-id" content="${escapeText(options.ga4MeasurementId)}">`]),
     "</head>",
     "<body>",
     '<header class="top">',
@@ -80,6 +85,7 @@ export function pageShell(options: ShellOptions): string {
     `<nav class="footer-nav" aria-label="${escapeText(en.common.appName)}">${footerLinks}</nav>`,
     "</footer>",
     `<script id="page-messages" type="application/json">${scriptJson(options.messages)}</script>`,
+    ...(options.ga4MeasurementId === null ? [] : ['<script src="/analytics.js" defer></script>']),
     '<script src="/planner.js" defer></script>',
     "</body>",
     "</html>",

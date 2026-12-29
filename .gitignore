@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# Local values for wrangler dev (deploy-specific; never committed)
+.dev.vars
 config/master.key
 **/config/master.key
 **/config/credentials/*.key
