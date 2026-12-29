@@ -87,6 +87,8 @@ function htmlPage(
     steps: frame.steps,
     messages: scriptMessages(),
     ga4MeasurementId: site.ga4MeasurementId,
+    consultUrl: site.consultUrl,
+    demoListUrl: site.demoListUrl,
     body,
   });
   return context.html(html, status, { ...PAGE_HEADERS, "content-security-policy": contentSecurityPolicy(site) });

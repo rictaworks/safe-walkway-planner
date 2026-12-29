@@ -11,6 +11,8 @@
   --good: #1e5e34;
   --bad: #9b1c1c;
   --on-strong: #ffffff;
+  /* The demo is light only: native controls such as select keep the light colours. */
+  color-scheme: light;
   font-family: "Noto Sans JP", "Hiragino Sans", "Helvetica Neue", Arial, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -475,3 +477,52 @@ button[aria-pressed="true"] {
   min-height: 44px;
 }
 
+
+/* Amber banner above the header: navy text on the amber of the app-ui tokens (7.4:1). */
+.demo-banner {
+  padding: 8px 16px;
+  background: #ff8c2a;
+  color: #0b1a35;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Back link in the header, at the right end, after a separating line. */
+.demo-list {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: auto;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+  color: var(--primary);
+  text-decoration: none;
+}
+
+/* The arrow is drawn by the style sheet, so that no symbol is written in the page code. */
+.demo-list::before {
+  content: "\2190\00a0";
+}
+
+/* Fixed consult button at the bottom right. */
+.consult {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(11, 26, 53, 0.25);
+}
+
+/* Room at the end of the page, so the consult button does not cover the footer text. */
+body.has-consult {
+  padding-bottom: 4.5rem;
+}
