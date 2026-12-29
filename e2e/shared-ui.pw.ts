@@ -21,13 +21,14 @@ test("the consult button and the back link are hidden when this copy has no link
   await expect(page.locator("a.demo-list")).toHaveCount(0);
 });
 
-test("the demo stays light when the system asks for dark colours", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
-  const scheme = await page.evaluate("getComputedStyle(document.documentElement).colorScheme");
-  const background = await page.evaluate("getComputedStyle(document.documentElement).backgroundColor");
-  expect(scheme).toBe("light");
-  expect(background).toBe("rgb(255, 255, 255)");
+test("each page keeps its theme of the mock, whatever the device setting: Demo Home dark, About light", async ({ page }) => {
+  for (const scheme of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto("/");
+    expect(await page.evaluate("getComputedStyle(document.documentElement).backgroundColor")).toBe("rgb(11, 26, 53)");
+    await page.goto("/about");
+    expect(await page.evaluate("getComputedStyle(document.documentElement).backgroundColor")).toBe("rgb(255, 255, 255)");
+  }
 });
 
 test("the home page fits a 390 px phone screen with the banner and footer", async ({ page }) => {

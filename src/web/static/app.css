@@ -11,7 +11,7 @@
   --good: #1e5e34;
   --bad: #9b1c1c;
   --on-strong: #ffffff;
-  /* The demo is light only: native controls such as select keep the light colours. */
+  /* The light theme is the default. A page names its theme on its root element (see the dark block below). */
   color-scheme: light;
   font-family: "Noto Sans JP", "Hiragino Sans", "Helvetica Neue", Arial, sans-serif;
   color: var(--ink);
@@ -477,6 +477,24 @@ button[aria-pressed="true"] {
   min-height: 44px;
 }
 
+
+/*
+ * The dark theme of the app-ui mock: Demo Home, and the notice for a walkway open at night.
+ * The page sets data-theme on the root element; the device setting is not used.
+ * Text on navy: white 17.3:1, muted 8.5:1. Orange as fill with navy text: 7.4:1.
+ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #ffffff;
+  --paper: #0b1a35;
+  --muted: #a9b6d0;
+  --line: #8899bb;
+  --primary: #ff8c2a;
+  --good: #2ec96e;
+  --bad: #ff8a8a;
+  --stop: #ff8a8a;
+  --on-strong: #0b1a35;
+}
 
 /* Amber banner above the header: navy text on the amber of the app-ui tokens (7.4:1). */
 .demo-banner {

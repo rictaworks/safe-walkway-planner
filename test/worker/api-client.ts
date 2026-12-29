@@ -91,8 +91,11 @@ export function routeBDraftBody(): Json {
  * Saves the sample site, makes a route B plan, submits and approves it, and starts the work.
  * Returns the ids and the check items that the approval gives.
  */
-export async function planAndStart(client: ApiClient): Promise<{ planId: string; markers: Json; checkItems: Json[] }> {
-  await client.call("PUT", "/api/site", sampleSiteBody());
+export async function planAndStart(
+  client: ApiClient,
+  options: { readonly nightOpen?: boolean } = {},
+): Promise<{ planId: string; markers: Json; checkItems: Json[] }> {
+  await client.call("PUT", "/api/site", { ...sampleSiteBody(), nightOpen: options.nightOpen === true });
   await client.call("PUT", "/api/site/occupancies", sampleOccupancyBody());
   const created = await client.call("POST", "/api/plans");
   const planId = String(created.body.planId);
