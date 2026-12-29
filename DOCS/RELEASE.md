@@ -29,6 +29,22 @@ Node.js 22 or later, npm, git, a Cloudflare account with Workers and D1 availabl
 ## Secrets
 Never commit Cloudflare credentials or a file named `.env`, `config/master.key` or `*.key`. Log in with `npx wrangler login` on the maintainer's machine, or set the API token in the environment variable `CLOUDFLARE_API_TOKEN` for the current shell only. Do not write a token into any file in the repository.
 
+## Optional values (environment variables)
+
+Five optional values are read from environment variables when the Worker runs. They are never written in the repository, and a blank value counts as not set.
+
+| Name | Purpose | Set on the maintainer's machine |
+|---|---|---|
+| GA4_MEASUREMENT_ID | The GA4 measurement ID. It has the form G- followed by capital letters and digits. The tag loads only when it is set. A value of another form stops every page with the error code GA4_ID_INVALID. | Set with `npx wrangler secret put GA4_MEASUREMENT_ID`, and type the value at the prompt. |
+| OPERATOR_NAME | The name of the operator. It is shown on the Terms page. | Set with `npx wrangler secret put OPERATOR_NAME`, and type the value at the prompt. |
+| CONTACT_EMAIL | The contact email address. It is shown on the Terms page. | Set with `npx wrangler secret put CONTACT_EMAIL`, and type the value at the prompt. |
+| CONSULT_URL | The link of the "Consult us" button at the bottom right of each page. The button is shown only when it is set. It must be an https address. Any other address stops every page with the error code SITE_URL_INVALID. | Set with `npx wrangler secret put CONSULT_URL`, and type the value at the prompt. |
+| DEMO_LIST_URL | The link of the "Back to demo list" link in the header. The link is shown only when it is set. It must be an https address. Any other address stops every page with the error code SITE_URL_INVALID. | Set with `npx wrangler secret put DEMO_LIST_URL`, and type the value at the prompt. |
+
+For local development, pass a value for one run with `npx wrangler dev --local --var NAME:VALUE`. A file named .dev.vars, with lines of the form NAME=value, also works. The file is listed in .gitignore, and it must not be committed.
+
+After the deploy, if GA4_MEASUREMENT_ID is set, the measurement appears in the GA4 real-time report when the home page is opened.
+
 ## Before you start
 Before the first commit of a session, run `git status` and check the list of staged files. The `.gitignore` file lists the secret file names, and `git check-ignore` confirms that a secret file is ignored.
 

@@ -3,6 +3,7 @@ import { fail } from "./adapter/errors";
 import { attachSession, guardStateChanging, requireActive } from "./adapter/session";
 import { redirectPlainHttp } from "./adapter/https-redirect";
 import { securityHeaders } from "./adapter/security-headers";
+import { attachSiteConfig } from "./adapter/site-config";
 import { traceRequests } from "./adapter/trace";
 import type { AdapterEnv, AppOptions } from "./adapter/types";
 import { sessionRoute } from "./routes/session";
@@ -42,6 +43,7 @@ export function createApp(options: AppOptions = {}): Hono<AdapterEnv> {
   app.use("*", redirectPlainHttp);
   app.use("*", securityHeaders);
   app.get("/health", (context) => context.json({ status: "ok" }));
+  app.use("*", attachSiteConfig);
 
   app.use("/api/*", attachSession(now));
   app.use("/api/*", guardStateChanging);

@@ -16,6 +16,7 @@ import { renderSettingsPage } from "../../web/templates/settings";
 import type { CriteriaSet } from "../../core/types";
 import criteriaJson from "../../samples/criteria.json";
 import { isoOf, traceIdOf } from "./context";
+import { contentSecurityPolicy } from "../site-config";
 import { noticeOf } from "./notice";
 import type { AdapterEnv } from "../adapter/types";
 import { loadSite } from "../storage/site-input";
@@ -37,11 +38,9 @@ import { assembleStored, evaluateSite } from "../planning";
  */
 const STARTING_TEMPORARY_WALKWAY_WIDTH = 1.5;
 
-/** Headers of every planner page: nothing is cached, and only this site's scripts and styles run. */
+/** Headers of every planner page: nothing is cached. The content security policy follows the configuration. */
 const PAGE_HEADERS: Record<string, string> = {
   "cache-control": "no-store",
-  "content-security-policy":
-    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
 };
 
 type PageSession =
@@ -78,8 +77,18 @@ function htmlPage(
   body: string,
   frame: PageFrame = PLANNER_FRAME,
 ): Response {
-  const html = pageShell({ title, csrfToken, current, role: frame.role, steps: frame.steps, messages: scriptMessages(), body });
-  return context.html(html, status, PAGE_HEADERS);
+  const site = context.get("siteConfig");
+  const html = pageShell({
+    title,
+    csrfToken,
+    current,
+    role: frame.role,
+    steps: frame.steps,
+    messages: scriptMessages(),
+    ga4MeasurementId: site.ga4MeasurementId,
+    body,
+  });
+  return context.html(html, status, { ...PAGE_HEADERS, "content-security-policy": contentSecurityPolicy(site) });
 }
 
 /** A page that says the session is missing or expired, with the text of the error and a link back. */
