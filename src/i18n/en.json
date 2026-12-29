@@ -20,6 +20,12 @@
       "any": "Any"
     },
     "demoBadge": "Demo",
+    "demoBanner": "This is a demo version. Demo data is erased every day at 03:00 JST.",
+    "backDemoList": "Back to demo list",
+    "consult": "Consult us",
+    "footerTerms": "Terms",
+    "footerOverview": "Overview",
+    "footerManual": "Manual",
     "endDemo": "End demo",
     "backHome": "Back to Demo Home",
     "roleLabel": "Current role: {role}",

@@ -20,6 +20,10 @@ export interface ShellOptions {
   readonly messages: ScriptMessages;
   /** The GA4 measurement ID, or null: the analytics script is included only with an ID. */
   readonly ga4MeasurementId: string | null;
+  /** The consult button's link, or null: the button is shown only with a link. */
+  readonly consultUrl: string | null;
+  /** The header link back to the list of demos, or null: the link is shown only with a link. */
+  readonly demoListUrl: string | null;
   readonly body: string;
 }
 
@@ -45,11 +49,22 @@ export function pageShell(options: ShellOptions): string {
     .join("");
   const roleLine =
     options.role === null ? "" : `<p class="role">${escapeText(en.common.roleLabel.replace("{role}", en.common.roles[options.role]))}</p>`;
+  const demoList =
+    options.demoListUrl === null
+      ? ""
+      : `<a class="demo-list" href="${escapeText(options.demoListUrl)}">${escapeText(en.common.backDemoList)}</a>`;
+  const consult =
+    options.consultUrl === null
+      ? ""
+      : `<a class="consult" href="${escapeText(options.consultUrl)}">${escapeText(en.common.consult)}</a>`;
   const stepLinks = options.steps ? `<nav aria-label="${escapeText(en.common.appName)}">${navigation}</nav>` : "";
   const footerLinks = [
     { key: null, href: "/", label: en.common.backHome },
     { key: "settings" as const, href: "/settings", label: en.common.nav.settings },
     { key: "about" as const, href: "/about", label: en.common.nav.about },
+    { key: null, href: "/legal", label: en.common.footerTerms },
+    { key: null, href: "/lp", label: en.common.footerOverview },
+    { key: null, href: "/manual", label: en.common.footerManual },
   ]
     .map((item) => {
       const current = item.key !== null && item.key === options.current ? ' aria-current="page"' : "";
@@ -69,11 +84,13 @@ export function pageShell(options: ShellOptions): string {
       ? []
       : [`<meta name="ga4-measurement-id" content="${escapeText(options.ga4MeasurementId)}">`]),
     "</head>",
-    "<body>",
+    options.consultUrl === null ? "<body>" : '<body class="has-consult">',
+    `<div class="demo-banner" role="note">${escapeText(en.common.demoBanner)}</div>`,
     '<header class="top">',
     `<p class="brand">${escapeText(en.common.appName)}</p>`,
     `<p class="badge">${escapeText(en.common.demoBadge)}</p>`,
     roleLine,
+    demoList,
     stepLinks,
     "</header>",
     '<main class="page">',
@@ -84,6 +101,7 @@ export function pageShell(options: ShellOptions): string {
     `<p>${escapeText(en.common.fictional)} ${escapeText(en.common.erasedDaily)}</p>`,
     `<nav class="footer-nav" aria-label="${escapeText(en.common.appName)}">${footerLinks}</nav>`,
     "</footer>",
+    consult,
     `<script id="page-messages" type="application/json">${scriptJson(options.messages)}</script>`,
     ...(options.ga4MeasurementId === null ? [] : ['<script src="/analytics.js" defer></script>']),
     '<script src="/planner.js" defer></script>',

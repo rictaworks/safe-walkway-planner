@@ -35,8 +35,11 @@ async function createPlanWithRows(page: Page): Promise<string> {
     await row.locator('input[name$=".visibleToPedestrians"]').check();
   }
   const planSaved = page.waitForResponse((r) => r.url().includes("/api/plans/") && r.request().method() === "PUT");
+  // The planner reloads the page after a successful save; wait for that reload to finish before moving on.
+  const reloaded = page.waitForEvent("load");
   await page.locator('button[data-action="save-plan"]').click();
   expect((await planSaved).status()).toBe(200);
+  await reloaded;
   return page.url();
 }
 
